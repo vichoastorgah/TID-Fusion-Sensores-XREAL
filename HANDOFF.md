@@ -73,6 +73,37 @@ See section "Current status" at the end (kept up to date).
 - Never move the XR Origin at runtime (would shift content relative to the room).
 - Mock HMD loader was removed from the Android loader list (kept as a package) so it can't take over when the glasses are disconnected.
 
+## Current status
+
+| Area | State | Evidence |
+|---|---|---|
+| Compilation (runtime, editor, tests) | OK, 0 errors | batch logs |
+| Scene/asset generation | OK | `RadLabBuilder.BuildAll` |
+| Static validation (26 checks) | ALL PASS | `Builds/Validation/validation_report.txt` |
+| PlayMode smoke test (place, walk 360° around, toggles, scale, info, language, reposition, reset) | PASS (1/1) | `Builds/Validation/playmode_results.xml` |
+| Offline renders front/back/sides/top/below/close-up/wide/table | OK | `Builds/Validation/0*.png`, `10_user_view_ui.png` |
+| Android APK | see section 7 | `Builds/TID-2.0-RadiationLab.apk` |
+| **Physical test on XREAL glasses** | **NOT DONE** | checklist in `RadiationLab_README.md` |
+
+Track statistics (seed 238): 220 α / 160 β / 240 γ; every α ends inside the jar (max 7.2 cm from axis);
+β: 128 absorbed by jar, 31 stopped in air (Pb-210, low energy), 1 through the glass (physically ~1% for 3 mm glass);
+γ: 240/240 leave the jar; all 8 direction octants covered.
+
+UI note: the control panel sits 25° to the lower-left of the view direction (`LabUI.panelYawOffset`) so it never
+covers the jar; it can be minimized.
+
+## 7. APK (final build)
+
+- `Builds/TID-2.0-RadiationLab.apk` — 132.6 MB, built 2026-11-26 16:13, BuildResult Succeeded, 0 errors.
+- Contains libXREALXRPlugin.so, libnr_loader.so, libil2cpp.so (arm64-v8a). libUnityMockHMD.so is still bundled
+  because the Mock HMD package is installed, but its loader is no longer in the Android loader list (inactive).
+- Install: `adb install -r "C:\Users\ginoa\TID 1.1.3\Builds\TID-2.0-RadiationLab.apk"`
+  (adb: `C:\Users\ginoa\adb\platform-tools-latest-windows\platform-tools\adb.exe`).
+- Final changes after the first build: lid has a clear glass window (specimen visible from above, small trefoil
+  sticker at its front edge); control panel offset 25° to the lower-left. Validation and PlayMode test re-run: PASS.
+- Known cosmetic note: the `10_user_view_ui.png` test capture is taken before the lazy-follow panel settles
+  (batch mode runs frames faster than real time), so it does not show the panel's final position.
+
 ## 6. Next steps (if continuing)
 
 1. Physical test on XREAL hardware (checklist in `RadiationLab_README.md`), tune: particle brightness (`Materials/M_*Tracks.mat`), panel distance (`LabUI` fields), pedestal height (`RadLabBuilder.PedestalHeight`).

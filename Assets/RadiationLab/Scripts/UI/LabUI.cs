@@ -21,8 +21,10 @@ namespace RadiationLab
 
         [Header("Panel placement")]
         [SerializeField] float panelDistance = 0.78f;
-        [SerializeField] float panelDrop = 0.27f;
-        [SerializeField] float followAngle = 26f;
+        [SerializeField] float panelDrop = 0.24f;
+        [Tooltip("Horizontal offset of the panel to the left of the view direction (degrees).")]
+        [SerializeField] float panelYawOffset = 25f;
+        [SerializeField] float followAngle = 22f;
         [SerializeField] float panelScale = 0.0006f;
         [SerializeField] float infoScale = 0.0007f;
 
@@ -91,6 +93,8 @@ namespace RadiationLab
             Vector3 fwd = cam.forward; fwd.y = 0f;
             if (fwd.sqrMagnitude < 1e-4f) fwd = cam.up; fwd.y = 0f;
             fwd.Normalize();
+            // Peripheral (lower-left) placement so the panel never covers the exhibit in the line of sight.
+            fwd = Quaternion.Euler(0f, -panelYawOffset, 0f) * fwd;
             Vector3 desired = cam.position + fwd * panelDistance + Vector3.down * panelDrop;
 
             if (!m_PanelPlaced)

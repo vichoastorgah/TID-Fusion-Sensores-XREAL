@@ -36,7 +36,7 @@ namespace RadiationLab.EditorTools
         public const string ApkPath = "Builds/TID-2.0-RadiationLab.apk";
         const float PedestalHeight = 0.90f;
 
-        class Meshes { public Mesh jar, lid, stand, specimen, label, glow, pedBase, column, rim, disc, ring, reticle; }
+        class Meshes { public Mesh jar, lid, lidWindow, stand, specimen, label, glow, pedBase, column, rim, disc, ring, reticle; }
         class Mats { public Material glass, acrylic, lid, label, ptfe, mineral, glow, alpha, beta, gamma, pedBase, metal, accent, reticle, grid; }
 
         // ------------------------------------------------------------------ entry points
@@ -122,7 +122,8 @@ namespace RadiationLab.EditorTools
                 lid = SaveMesh(ProceduralMeshes.Lid(j), "RL_Lid"),
                 stand = SaveMesh(ProceduralMeshes.Stand(j), "RL_SampleStand"),
                 specimen = SaveMesh(ProceduralMeshes.Specimen(j.specimenSize, 238), "RL_UraniniteSpecimen"),
-                label = SaveMesh(ProceduralMeshes.Disc("RL_LidLabel", j.lidRadius * 0.78f, 48), "RL_LidLabel"),
+                label = SaveMesh(ProceduralMeshes.Disc("RL_LidLabel", 0.0125f, 40), "RL_LidLabel"),
+                lidWindow = SaveMesh(ProceduralMeshes.LidWindow(j), "RL_LidWindow"),
                 glow = SaveMesh(ProceduralMeshes.Sphere("RL_GlowSphere", 1f, 32, 20), "RL_GlowSphere"),
                 pedBase = SaveMesh(ProceduralMeshes.PedestalBase(0.20f, 0.022f), "RL_PedestalBase"),
                 column = SaveMesh(ProceduralMeshes.Column("RL_PedestalColumn", 0.022f, 0.022f, PedestalHeight - 0.012f), "RL_PedestalColumn"),
@@ -366,7 +367,9 @@ namespace RadiationLab.EditorTools
             var jarRoot = Child("Jar", root.transform);
             var glass = MeshObj("Glass", jarRoot.transform, me.jar, ma.glass);
             MeshObj("ScrewLid", jarRoot.transform, me.lid, ma.lid, lit: true);
-            MeshObj("LidLabel", jarRoot.transform, me.label, ma.label, new Vector3(0f, j.LidTop + 0.0004f, 0f));
+            var lidWindow = MeshObj("LidWindow", jarRoot.transform, me.lidWindow, ma.glass);
+            // Small ISO 361 sticker on the front edge of the window, keeping the centre clear for top views.
+            MeshObj("LidLabel", jarRoot.transform, me.label, ma.label, new Vector3(0f, j.LidTop - 0.0002f, ProceduralMeshes.LidWindowRadius(j) - 0.0145f));
             MeshObj("SampleStand", jarRoot.transform, me.stand, ma.ptfe, lit: true);
 
             var b = me.specimen.bounds;
@@ -401,7 +404,7 @@ namespace RadiationLab.EditorTools
             tmp.text = "URANINITA  UO<sub>2</sub>";
 
             exhibit.EditorConfigure(j, jarRoot.transform, ped, top.transform, PedestalHeight, ring.transform, ring,
-                new Renderer[] { glass, acrylic, glow, specimen }, emitter, placardGo.transform, tmp);
+                new Renderer[] { glass, lidWindow, acrylic, glow, specimen }, emitter, placardGo.transform, tmp);
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, ExhibitPrefabPath);
             UnityEngine.Object.DestroyImmediate(root);

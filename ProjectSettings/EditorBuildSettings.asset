@@ -12,6 +12,7 @@ EditorBuildSettings:
     path: Assets/Samples/XREAL XR Plugin/3.1.0/Interaction Basics/HelloMR/HelloMR.unity
     guid: 0c611a2881614c644b9df39be7bf8fe6
   m_configObjects:
+    com.unity.xr.arfoundation.simulation_settings: {fileID: 11400000, guid: af26804d285a36044bddebad136cb929, type: 2}
     com.unity.xr.management.loader_settings: {fileID: 11400000, guid: 373eec93c3ed2fa4bb9e09f705fbd72b, type: 2}
     com.unity.xr.management.xrealsettings: {fileID: 11400000, guid: e92ebeedfa272cb40be1572399c6085c, type: 2}
     xr.sdk.mock-hmd.settings: {fileID: 11400000, guid: 80d1b4097fd4ca54ba2e391727d174b4, type: 2}

@@ -25,10 +25,10 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _BackFaceFactor: 0.55
-    - _BaseAlpha: 0.03
+    - _BackFaceFactor: 0.45
+    - _BaseAlpha: 0.025
     - _Dim: 1
-    - _EdgeIntensity: 0.22
+    - _EdgeIntensity: 0.11
     - _F0: 0.04
     - _FresnelPower: 4.5
     - _ReflectionIntensity: 1.15

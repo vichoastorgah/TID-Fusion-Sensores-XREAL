@@ -150,8 +150,11 @@ namespace RadiationLab
             for (int i = 0; i <= 8; i++) side.Add(new Vector2(rl, Mathf.Lerp(y0 + 0.0015f, y1 - e, i / 8f)));
             var edge = new List<Vector2>();
             Arc(edge, new Vector2(rl - e, y1 - e), e, 0f, 90f, 5);
-            var topFace = new List<Vector2> { new Vector2(rl - e, y1), new Vector2(0f, y1) };
-            var liner = new List<Vector2> { new Vector2(0f, j.NeckTop), new Vector2(inner, j.NeckTop) };
+            // Annular top: the centre is a glass window (see LidWindow) so the specimen is visible from above.
+            float rw = LidWindowRadius(j);
+            var topFace = new List<Vector2> { new Vector2(rl - e, y1), new Vector2(rw, y1) };
+            var windowWall = new List<Vector2> { new Vector2(rw, y1), new Vector2(rw, j.NeckTop) };
+            var liner = new List<Vector2> { new Vector2(rw, j.NeckTop), new Vector2(inner, j.NeckTop) };
             var skirtIn = new List<Vector2> { new Vector2(inner, j.NeckTop), new Vector2(inner, y0) };
 
             int sideCount = side.Count;
@@ -166,8 +169,20 @@ namespace RadiationLab
                 return r + 0.0007f * k;
             };
             // Normals are recalculated so the knurl ridges catch the light.
-            return Lathe("RL_Lid", new[] { bottomRim.ToArray(), lower.ToArray(), side.ToArray(), edge.ToArray(), topFace.ToArray(), liner.ToArray(), skirtIn.ToArray() },
+            return Lathe("RL_Lid", new[] { bottomRim.ToArray(), lower.ToArray(), side.ToArray(), edge.ToArray(), topFace.ToArray(), windowWall.ToArray(), liner.ToArray(), skirtIn.ToArray() },
                 segments, knurl, recalculateNormals: true);
+        }
+
+        public static float LidWindowRadius(JarSpec j) => j.neckRadius - 0.011f;
+
+        /// <summary>Clear glass window set into the lid (rendered with the glass material).</summary>
+        public static Mesh LidWindow(JarSpec j)
+        {
+            float r = LidWindowRadius(j) + 0.0003f, y0 = j.NeckTop + 0.0005f, y1 = j.LidTop - 0.0006f;
+            var bottom = new[] { new Vector2(0f, y0), new Vector2(r, y0) };
+            var side = new[] { new Vector2(r, y0), new Vector2(r, y1) };
+            var top = new[] { new Vector2(r, y1), new Vector2(0f, y1) };
+            return Lathe("RL_LidWindow", new[] { bottom, side, top }, 64);
         }
 
         /// <summary>Small PTFE sample stand with rounded top edge.</summary>
