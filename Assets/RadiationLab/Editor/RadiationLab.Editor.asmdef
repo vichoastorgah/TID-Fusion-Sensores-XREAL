@@ -1,0 +1,33 @@
+{
+    "name": "RadiationLab.Editor",
+    "rootNamespace": "RadiationLab.EditorTools",
+    "references": [
+        "RadiationLab.Runtime",
+        "Unity.XR.XREAL",
+        "Unity.XR.CoreUtils",
+        "Unity.XR.Interaction.Toolkit",
+        "Unity.XR.ARFoundation",
+        "Unity.XR.ARSubsystems",
+        "Unity.XR.Management",
+        "Unity.XR.Management.Editor",
+        "Unity.TextMeshPro",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": true,
+    "defineConstraints": [],
+    "versionDefines": [
+        {
+            "name": "com.unity.xr.arfoundation",
+            "expression": "5.0.0",
+            "define": "RADLAB_ARFOUNDATION"
+        }
+    ],
+    "noEngineReferences": false
+}
