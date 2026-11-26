@@ -83,6 +83,7 @@ namespace RadiationLab.EditorTools
         public static void BatchBuildAll() => RunBatch(() => { BuildAll(); return true; });
         public static void BatchValidate() => RunBatch(() => RadLabValidation.Run());
         public static void BatchBuildApk() => RunBatch(BuildApk);
+        public static void BatchBuildAndValidate() => RunBatch(() => { BuildAll(); return RadLabValidation.Run(); });
         public static void BatchEverything() => RunBatch(() => { BuildAll(); bool ok = RadLabValidation.Run(); return BuildApk() && ok; });
 
         static void RunBatch(Func<bool> action)
@@ -257,7 +258,12 @@ namespace RadiationLab.EditorTools
         static Mats BuildMaterials(Texture2D label)
         {
             var mats = new Mats();
-            mats.glass = Mat("M_Glass", "RadLab/Glass", m => { });
+            mats.glass = Mat("M_Glass", "RadLab/Glass", m =>
+            {
+                m.SetFloat("_EdgeIntensity", 0.11f);
+                m.SetFloat("_BaseAlpha", 0.025f);
+                m.SetFloat("_BackFaceFactor", 0.45f);
+            });
             mats.acrylic = Mat("M_Acrylic", "RadLab/Glass", m =>
             {
                 m.SetColor("_Tint", new Color(0.92f, 0.96f, 1f));
