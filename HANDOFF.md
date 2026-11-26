@@ -1,111 +1,84 @@
-# HANDOFF — TID 2.0 · Radiation Lab (XREAL Mixed Reality)
+# HANDOFF — TID 2.0 · Radiation Lab (XREAL Beam Pro + XREAL One)
 
-Last updated: 2026-11-26. This file lets a new session continue without repeating the project analysis.
+Last updated: 2026-11-26 17:20. Lets a new session continue without repeating the analysis.
 
-## 1. Project facts (verified)
+## 1. Target hardware and project facts (verified)
 
 | Item | Value |
 |---|---|
-| Project folder | `C:\Users\ginoa\TID 1.1.3` (this folder produced the original `TID 1.4.apk`) |
-| Unity | **2022.3.62f3** (installed at `C:\Program Files\Unity\Hub\Editor\2022.3.62f3`, with Android module) |
-| Render pipeline | Built-in, Linear colour space |
-| Android | IL2CPP, ARM64, OpenGL ES3, minSdk 29, targetSdk 31 |
-| XREAL SDK | **XREAL XR Plugin 3.1.0** (`com.xreal.xr`, tarball `C:/Users/ginoa/Downloads/com.xreal.xr.tar.gz`) — XR Plug-in Management based (not legacy NRSDK, no OpenXR) |
-| XREAL settings | Stereo: Single Pass Instanced · Initial tracking: **6DoF** · Devices: Reality + Vision |
-| Other packages | XR Interaction Toolkit 2.6.5, Input System 1.14.0, XR Core Utils 2.5.2, XR Management 4.5.3, TextMeshPro 3.0.7 |
-| **Added** | **AR Foundation 5.1.6** — the only package change (verified in packages-lock). Enables XREAL's plane detection, anchor, session subsystems (XREAL code is `#if XR_ARFOUNDATION`). |
-| App identity | product `TID 2.0`, version 2.0 (code 2), id `com.tuuniversidad.tid20` (old app `com.tuuniversidad.tid14` stays installable side by side) |
+| Hardware (user) | **XREAL Beam Pro + XREAL One, no XREAL Eye**. The app must not depend on Eye. |
+| Project folder | `C:\Users\ginoa\TID 1.1.3` (the same project that produced `Documents\TID 1.4.apk`) |
+| Unity | 2022.3.62f3, Built-in RP, Linear, Android IL2CPP ARM64, OpenGL ES3, minSdk 29 |
+| XREAL SDK | XREAL XR Plugin **3.1.0** (`com.xreal.xr`, from `C:/Users/ginoa/Downloads/com.xreal.xr.tar.gz`). Settings: Single Pass Instanced, initial tracking **6DoF**, devices Reality+Vision |
+| Added package | AR Foundation **5.1.6** (only change; unlocks XREAL plane/anchor/session subsystems) |
+| Other | XRI 2.6.5, Input System 1.14.0, Core Utils 2.5.2, XR Management 4.5.3, TMP 3.0.7 |
+| App | `TID 2.0`, version 2.0 (code 2), id `com.tuuniversidad.tid20` (installs next to TID 1.4) |
+| Git | local repo, branch `main`, no remote. Last commit: see `git log -1` (milestone "Fix Beam Pro input…") |
+| APK | `Builds/TID-2.0-RadiationLab.apk` (132.7 MB, built 17:18, 0 errors) |
+| Backups | `_Backup_pre_RadiationLab_2026-11-26/` (configs before any change; not in git) |
 
-Original content (kept, untouched): `Assets/ComptonReconstruccionAR (1).cs` used in
-`Assets/Samples/XREAL XR Plugin/3.1.0/Interaction Basics/HelloMR/HelloMR.unity` (still in Build Settings, disabled).
+Earlier projects (`~/TID`, `~/TID 1`, `~/TID 1.2`) were checked: all use the XREAL SDK with initial tracking 6DoF;
+none uses ARCore or another tracking source. TID 1.4's Compton scene sat 2.5 m away and was ~2 m wide, which
+explains "having to walk a lot" if positional tracking was available.
 
-Backups of every config file changed: `_Backup_pre_RadiationLab_2026-11-26/` (not in git).
-Git: local repository initialised in the project root (branch `main`, no remote).
+## 2. Experience (current behaviour)
 
-## 2. What was implemented — `Assets/RadiationLab/`
+1. Launch → after 0.8 s the jar appears **automatically** 1.3 m in front of the user on a 1.05 m pedestal
+   (jar centre ≈ 0.3 m below eye level), radiation on. If XREAL detects the floor under it within 25 s it settles on it.
+2. User walks around it (if the hardware delivers position) — the exhibit is a world-space object, optionally parented
+   to an XREAL `ARAnchor` (with a safety net that drops the anchor if it ever jumps > 0.75 m).
+3. If the hardware/mode is **rotation-only (3DoF)**, the jar turns slowly (turntable, 12°/s) so all sides can be seen;
+   the panel says so. No camera movement is simulated.
+4. Move: point at the jar + tap (or "Mover") → follows the pointer over detected planes (or a manual surface with
+   Altura +/− if nothing is detected) → tap to drop. Feedback: toast + contact-ring pulse + haptic.
+5. Panel (lower-left, lazy follow, minimizable): status · hint/toast · [Mover] [α] [β] [γ] [Información].
+6. **Hidden diagnostics**: tap the status line → XR state, device, tracking mode, position feature/flag, head position,
+   max measured displacement, cameras, exhibit/anchor state, per-type radiation render state, shader support, FPS,
+   last error. Logcat: lines tagged `[RadLab][Track]` every 2 s.
 
-```
-Scripts/ (asm RadiationLab.Runtime; define RADLAB_ARFOUNDATION when AR Foundation present)
-  Core/JarSpec.cs              jar dimensions (m) shared by meshes and physics
-  Core/RadiationPhysics.cs     U-238 series alpha lines, beta branches, Geiger rule, Katz-Penfold range, beta spectrum sampling
-  Core/ProceduralMeshes.cs     lathe jar (real wall thickness), knurled lid, PTFE stand, uraninite rock, pedestal, reticle
-  Exhibit/RadiationEmitter.cs  GPU 3D tracks: α/β/γ meshes (1 draw call each), stop distances from jar geometry
-  Exhibit/SpecimenExhibit.cs   exhibit root: floor (pedestal) / table layouts, scale 1:1·2:1·3:1, dimming, placard
-  XR/TrackingStatusMonitor.cs  XREAL tracking type + head tracking flags + ARSession reason -> Tracking/Limited/3DoF/NoXR
-  XR/SurfacePlacementController.cs  ray vs XREAL horizontal planes (polygon + tolerance), manual surface fallback, reticle
-  XR/WorldAnchorController.cs  ARAnchor at placement pose (XREAL anchor subsystem) or plain world pose fallback
-  App/RadLabApp.cs             state machine Placing -> Placed, confirm input, reposition, reset
-  UI/LabUI.cs, UI/Localization.cs   lazy-follow control panel + info card (ES default / EN)
-Shaders/  RadLab_Glass, RadLab_RadiationTracks, RadLab_SourceGlow, RadLab_Mineral, RadLab_AccentGlow, RadLab_PlaneGrid
-          (all with single-pass-instanced/multiview stereo macros)
-Editor/   RadLabBuilder.cs (generates everything + project config + APK), RadLabValidation.cs (checks + renders)
-Generated/, Materials/, Prefabs/, Scenes/RadiationLab.unity   <- produced by the builder (re-runnable)
-```
+## 3. Root causes found and fixes
 
-Scene `Assets/RadiationLab/Scenes/RadiationLab.unity`:
-- `XR Interaction Setup` = XREAL's official rig prefab (XR Origin + controllers + EventSystem/XR UI module + XREAL session manager + notification listener). Locomotion disabled (XREAL already deactivates "Locomotion System"; builder disables providers/teleport too).
-- `XR Origin` gets `ARPlaneManager` (Horizontal, prefab `RadLabARPlane`) and `ARAnchorManager`; `AR Session` object has `ARSession` + `ARInputManager` (mirrors XREAL's PlaneDetection sample).
-- `Radiation Lab` object: TrackingStatusMonitor, SurfacePlacementController, WorldAnchorController, RadLabApp, LabUI.
-- `RadiationExhibit` prefab instance (world-space root, never parented to camera/rig).
+| Problem reported | Cause | Fix |
+|---|---|---|
+| Buttons / "Place Here" did nothing | XRI starter actions bind by usage (`<XRController>{RightHand}/{TriggerButton}`); `XREALController` declares controls without usages, so XRI never sees the tap (the 1.4 scene had empty bindings too) | `XrInput` reads `XREALController.TriggerButton` directly (same control as XREAL's own "XREAL Actions"/`XREALInput` sample). Own panel pointer in `LabUI` (ray vs canvas planes, hover, cursor, line); pose from XRI → XREAL device → `XRNode.RightHand` → head gaze. XRI raycaster removed from our canvases to avoid double clicks. |
+| Radiation not visible | In the tested build the app started in placement/preview mode where radiation is intentionally off, and placement could not be confirmed (input bug). Also, a "limited tracking" classification would dim radiation to 20%. | Auto-placement with radiation on; preview keeps radiation at 50%; tracking classified from real flags (3DoF is not "lost"); degraded dimming only to 60%; tracks thicker/brighter. |
+| Duplicated image in the glasses | **Not reproduced (no device access).** Checked: single scene camera (XREAL rig) + XREAL's virtual-controller camera (phone screen); manifest has `nreal_sdk=true` and `com.nreal.supportDevices=1|XrealLight|2|XrealAir` (same as TID 1.4); Mock HMD loader removed from Android (it could take over and render plain SBS when XREAL init fails); all custom shaders have stereo-instancing/multiview macros. | Diagnostics now log/show `XRSettings.loadedDeviceName`, stereo mode, eye texture size, screen size, displays and all active cameras → send these to confirm the cause on device. |
 
-## 3. How to open / rebuild / build
+## 4. Verification status
 
-1. Open `C:\Users\ginoa\TID 1.1.3` in Unity Hub with 2022.3.62f3 (Android platform).
-2. Menu **Radiation Lab → 1. Build Scene and Assets** (regenerates meshes/materials/prefabs/scene, config).
-3. Menu **Radiation Lab → 2. Render Validation Views** → `Builds/Validation/*.png` + `validation_report.txt`.
-4. Menu **Radiation Lab → 3. Build Android APK** → `Builds/TID-2.0-RadiationLab.apk`.
+| Test | Editor / code-level | On Beam Pro + XREAL One |
+|---|---|---|
+| Compiles (runtime, editor, tests) | ✅ 0 errors | — |
+| Static validation (26 checks: wiring, world-space exhibit, no locomotion, XREAL-only loader, shaders, track physics, 360° octants) | ✅ `Builds/Validation/validation_report.txt` | — |
+| PlayMode test: auto-placement in front, walk 360° around (exhibit fixed to 1e-5 m), Info tap via pointer, diagnostics, Mover tap, drop on surface where pointed, tap on jar picks it up, not parented to camera | ✅ `playmode_results.xml` | ❌ not tested |
+| APK build | ✅ | install/launch ❌ not tested |
+| Radiation visible, both eyes, no duplication | renders ✅ (`Builds/Validation/*.png`) | ❌ **must be checked** |
+| Real 6DoF on XREAL One without Eye | cannot be determined offline | ❌ **check diagnostics: walk 1 m, "desplazamiento medido" must grow** |
+| Beam Pro tap / pointer | simulated ✅ | ❌ must be checked |
 
-Batch (Unity closed):
+## 5. Code map
+
+`Assets/RadiationLab/` — Scripts (asm `RadiationLab.Runtime`, define `RADLAB_ARFOUNDATION`):
+`App/RadLabApp.cs` (flow), `XR/XrInput.cs` (tap + controller pose), `XR/SurfacePlacementController.cs`,
+`XR/WorldAnchorController.cs`, `XR/TrackingStatusMonitor.cs` (runtime tracking classification + logs),
+`Exhibit/SpecimenExhibit.cs`, `Exhibit/RadiationEmitter.cs` (GPU 3D tracks), `Core/*` (JarSpec, physics, meshes),
+`UI/LabUI.cs` (panel, pointer, info card, diagnostics), `UI/Localization.cs`.
+Shaders `RadLab/*`. Editor: `RadLabBuilder.cs` (generates assets/scene/config/APK), `RadLabValidation.cs`.
+Tests: `Tests/RadLabPlayModeTests.cs`. Scene: `Scenes/RadiationLab.unity` (generated — edit the builder, then rebuild).
+
+## 6. Build / test commands (Unity closed)
+
 ```
 "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath "C:\Users\ginoa\TID 1.1.3" -buildTarget Android -executeMethod RadiationLab.EditorTools.RadLabBuilder.BatchEverything -logFile build.log
+"C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath "C:\Users\ginoa\TID 1.1.3" -buildTarget Android -runTests -testPlatform PlayMode -testResults Builds\Validation\playmode_results.xml -logFile tests.log
 ```
-(`BatchBuildAll`, `BatchBuildAndValidate`, `BatchValidate`, `BatchBuildApk` also exist; exit code 0 = success.)
+Install: `adb install -r Builds\TID-2.0-RadiationLab.apk` · Logs: `adb logcat -s Unity` (look for `[RadLab]`, `XREALXRLoader`, `Device Category`).
 
-## 4. Status
+## 7. Pending / next steps
 
-See section "Current status" at the end (kept up to date).
-
-## 5. XREAL SDK considerations
-
-- 6DoF (world locking while walking) needs glasses with SLAM cameras: XREAL Air 2 Ultra, or One / One Pro with the XREAL Eye camera. Air / Air 2 / One without Eye are 3DoF: the app detects this (`XREALPlugin.GetTrackingType()`, `IsHMDFeatureSupported(...POSITION)`) and warns in the panel.
-- Plane detection / anchors only exist through AR Foundation subsystems ("XREAL Plane Detection", "XREAL Anchor", "XREAL Session"). Anchors: `supportsTrackableAttachments = false` (cannot attach to planes) → we add a free anchor at the placement pose. Persistent anchors (save/load map files) exist in the SDK but were **not** used: they need a map-quality scanning UX; documented as future work.
-- `XREALSessionManager` (in rig) caches camera pose on pause/resume and handles recenter (hold Home/menu button on the controller). After a recenter, press **Reubicar** if the jar is off.
-- Never move the XR Origin at runtime (would shift content relative to the room).
-- Mock HMD loader was removed from the Android loader list (kept as a package) so it can't take over when the glasses are disconnected.
-
-## Current status
-
-| Area | State | Evidence |
-|---|---|---|
-| Compilation (runtime, editor, tests) | OK, 0 errors | batch logs |
-| Scene/asset generation | OK | `RadLabBuilder.BuildAll` |
-| Static validation (26 checks) | ALL PASS | `Builds/Validation/validation_report.txt` |
-| PlayMode smoke test (place, walk 360° around, toggles, scale, info, language, reposition, reset) | PASS (1/1) | `Builds/Validation/playmode_results.xml` |
-| Offline renders front/back/sides/top/below/close-up/wide/table | OK | `Builds/Validation/0*.png`, `10_user_view_ui.png` |
-| Android APK | see section 7 | `Builds/TID-2.0-RadiationLab.apk` |
-| **Physical test on XREAL glasses** | **NOT DONE** | checklist in `RadiationLab_README.md` |
-
-Track statistics (seed 238): 220 α / 160 β / 240 γ; every α ends inside the jar (max 7.2 cm from axis);
-β: 128 absorbed by jar, 31 stopped in air (Pb-210, low energy), 1 through the glass (physically ~1% for 3 mm glass);
-γ: 240/240 leave the jar; all 8 direction octants covered.
-
-UI note: the control panel sits 25° to the lower-left of the view direction (`LabUI.panelYawOffset`) so it never
-covers the jar; it can be minimized.
-
-## 7. APK (final build)
-
-- `Builds/TID-2.0-RadiationLab.apk` — 132.6 MB, built 2026-11-26 16:13, BuildResult Succeeded, 0 errors.
-- Contains libXREALXRPlugin.so, libnr_loader.so, libil2cpp.so (arm64-v8a). libUnityMockHMD.so is still bundled
-  because the Mock HMD package is installed, but its loader is no longer in the Android loader list (inactive).
-- Install: `adb install -r "C:\Users\ginoa\TID 1.1.3\Builds\TID-2.0-RadiationLab.apk"`
-  (adb: `C:\Users\ginoa\adb\platform-tools-latest-windows\platform-tools\adb.exe`).
-- Final changes after the first build: lid has a clear glass window (specimen visible from above, small trefoil
-  sticker at its front edge); control panel offset 25° to the lower-left. Validation and PlayMode test re-run: PASS.
-- Known cosmetic note: the `10_user_view_ui.png` test capture is taken before the lazy-follow panel settles
-  (batch mode runs frames faster than real time), so it does not show the panel's final position.
-
-## 6. Next steps (if continuing)
-
-1. Physical test on XREAL hardware (checklist in `RadiationLab_README.md`), tune: particle brightness (`Materials/M_*Tracks.mat`), panel distance (`LabUI` fields), pedestal height (`RadLabBuilder.PedestalHeight`).
-2. Optional: persistent anchors (XREALAnchorSubsystem.TrySaveAnchorAsync / TryLoadAnchor + MapQualityIndicator sample).
-3. Optional: hand-tracking input (XR Hands package + XREAL hand subsystem); current input = XREAL controller ray (phone/Beam Pro) or head gaze fallback.
+1. **Device test** (section 4 column 3). Ask the user for: diagnostics photo + `adb logcat -d -s Unity > radlab.log`.
+2. If diagnostics show `posición(feature)=False` / displacement stays ~0 → hardware is 3DoF: keep turntable mode,
+   consider adding touchpad drag rotation (read `XREALController.Primary2DAxis`).
+3. If the image is duplicated: compare `disp=`, `estéreo=`, `Textura ojo`, `pantalla` in diagnostics. If XR is
+   not active (`XR activo=False`), the XREAL loader failed (check logcat for `XREALXRLoader` errors / device category).
+4. Optional: persistent anchors; hand tracking.
