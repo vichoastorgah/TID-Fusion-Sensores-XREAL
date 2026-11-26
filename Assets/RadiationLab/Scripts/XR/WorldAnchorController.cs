@@ -23,6 +23,27 @@ namespace RadiationLab
         ARAnchor m_Anchor;
 #endif
         GameObject m_AnchorObject;
+        Transform m_Content;
+        Pose m_PlacedPose;
+
+        /// <summary>
+        /// Set if the anchor ever reported an implausible pose (a jump of more than 0.75 m): the exhibit
+        /// then falls back to a plain world-space pose for the rest of the session (safety net).
+        /// </summary>
+        public bool AnchorRejected { get; private set; }
+
+        void LateUpdate()
+        {
+            if (m_AnchorObject == null || m_Content == null) return;
+            if (Vector3.Distance(m_Content.position, m_PlacedPose.position) > 0.75f)
+            {
+                Debug.LogWarning("[RadLab] Anchor pose jumped > 0.75 m; keeping the world-space placement instead.");
+                AnchorRejected = true;
+                var content = m_Content;
+                Release(content);
+                content.SetPositionAndRotation(m_PlacedPose.position, m_PlacedPose.rotation);
+            }
+        }
 
         public bool UsingSpatialAnchor
         {
@@ -56,7 +77,8 @@ namespace RadiationLab
 #endif
         }
 
-        bool AnchorsAvailable
+        /// <summary>True when the XREAL anchor subsystem is running (it may start a little after the app).</summary>
+        public bool AnchorsAvailable
         {
             get
             {
@@ -72,7 +94,9 @@ namespace RadiationLab
         public void Anchor(Transform content, Pose worldPose)
         {
             Release(content);
-            if (AnchorsAvailable)
+            m_Content = content;
+            m_PlacedPose = worldPose;
+            if (AnchorsAvailable && !AnchorRejected)
             {
 #if RADLAB_ARFOUNDATION
                 m_AnchorObject = new GameObject("RadLab Spatial Anchor");

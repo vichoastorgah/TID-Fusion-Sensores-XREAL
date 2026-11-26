@@ -33,7 +33,7 @@ Material:
     - _TrailLength: 0.035
     - _TypeIntensity: 1
     - _WaveFreq: 0
-    - _Width: 0.0006
+    - _Width: 0.0009
     m_Colors:
     - _Color: {r: 0.3, g: 0.78, b: 1, a: 1}
   m_BuildTextureStacks: []

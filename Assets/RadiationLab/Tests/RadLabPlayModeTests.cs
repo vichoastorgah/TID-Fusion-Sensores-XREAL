@@ -5,6 +5,7 @@ using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.TestTools;
+using UnityEngine.UI;
 
 namespace RadiationLab.Tests
 {
@@ -18,11 +19,17 @@ namespace RadiationLab.Tests
         public IEnumerator Scene_Runs_Places_And_Stays_World_Locked()
         {
             SceneManager.LoadScene("RadiationLab");
-            for (int i = 0; i < 10; i++) yield return null;
+            yield return new WaitForSeconds(1.5f);
 
             var app = Object.FindObjectOfType<RadLabApp>();
             Assert.IsNotNull(app, "RadLabApp");
-            Assert.AreEqual(AppState.Placing, app.State);
+            // Immediate visualization: the specimen is placed automatically at launch.
+            Assert.IsTrue(app.HasBeenPlaced, "Exhibit should be placed automatically at launch");
+            Assert.AreEqual(AppState.Placed, app.State);
+            Assert.IsTrue(app.Exhibit.gameObject.activeInHierarchy, "Exhibit visible at launch");
+            var autoCam = Camera.main.transform;
+            Vector3 toExhibit = app.Exhibit.transform.position - autoCam.position; toExhibit.y = 0f;
+            Assert.Less(Vector3.Angle(new Vector3(autoCam.forward.x, 0f, autoCam.forward.z), toExhibit), 5f, "Auto-placed in front of the user");
             var cam = Camera.main;
             Assert.IsNotNull(cam, "Main camera");
             var origin = Object.FindObjectOfType<XROrigin>();
@@ -69,12 +76,74 @@ namespace RadiationLab.Tests
             for (int i = 0; i < 90; i++) yield return null; // let the lazy-follow panel settle
             Capture(cam, "10_user_view_ui.png");
 
-            app.Reposition();
+            // Pointer: aim at the "Info" button (gaze ray, no controller in the Editor) and tap.
+            yield return new WaitForSeconds(1.5f); // let the lazy-follow panel settle
+            Button infoButton = null;
+            foreach (var b in ui.GetComponentsInChildren<Button>(true)) if (b.name == "Info") infoButton = b;
+            Assert.IsNotNull(infoButton, "Info button");
+            bool infoBefore = ui.InfoVisible;
+            cam.transform.LookAt(infoButton.transform.position);
             yield return null;
-            Assert.AreEqual(AppState.Placing, app.State);
-            app.ResetExperience();
             yield return null;
-            Assert.AreEqual(AppState.Placing, app.State);
+            Assert.AreEqual(infoButton, ui.HoveredButton, "The pointing ray should hover the Info button");
+            Assert.IsTrue(app.Placement.PointerOverUI, "Placement must ignore taps while the pointer is on a button");
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.AreNotEqual(infoBefore, ui.InfoVisible, "A tap must click the hovered button");
+            Assert.AreEqual(AppState.Placed, app.State, "A tap on the panel must not trigger placement logic");
+
+            // Hidden diagnostics mode: toggled from the status line, shows XR/tracking/particle data.
+            ui.ToggleDiagnostics();
+            yield return new WaitForSeconds(0.7f);
+            Assert.IsTrue(ui.DiagnosticsVisible, "Diagnostics toggle");
+            var diagCanvas = GameObject.Find("RadLab Diagnostics");
+            Assert.IsNotNull(diagCanvas, "Diagnostics canvas");
+            cam.transform.LookAt(diagCanvas.transform.position);
+            yield return null;
+            Capture(cam, "11_diagnostics.png");
+            ui.ToggleDiagnostics();
+            yield return null;
+
+            // Pointer: "Mover" via tap -> placing; then tap on a (manual) surface -> placed there.
+            Button moveButton = null;
+            foreach (var b in ui.GetComponentsInChildren<Button>(true)) if (b.name == "Move") moveButton = b;
+            Assert.IsNotNull(moveButton, "Move button");
+            cam.transform.LookAt(moveButton.transform.position);
+            yield return null;
+            yield return null;
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(AppState.Placing, app.State, "Tap on Mover should pick the jar up");
+
+            app.Placement.SetManualMode(true); // the Editor has no plane detection
+            Vector3 target = new Vector3(cam.transform.position.x + 0.4f, app.Placement.ManualSurfaceY, cam.transform.position.z - 1.2f);
+            cam.transform.LookAt(target);
+            yield return new WaitForSeconds(0.5f);
+            Assert.IsTrue(app.Placement.Current.valid, "Placement raycast should find the surface");
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(AppState.Placed, app.State, "Tap should drop the jar");
+            Assert.Less(Vector2.Distance(new Vector2(app.Exhibit.transform.position.x, app.Exhibit.transform.position.z), new Vector2(target.x, target.z)), 0.15f, "Dropped where the pointer was");
+            Assert.IsFalse(app.Exhibit.transform.IsChildOf(cam.transform), "Still not attached to the camera");
+
+            // Point at the jar itself and tap -> picked up again (direct manipulation).
+            cam.transform.LookAt(app.Exhibit.JarCenterWorld);
+            yield return null;
+            yield return null;
+            var probeRay = app.Placement.GetPointingRay(out _);
+            bool rayHitsJar = app.Exhibit.RayHits(probeRay, 6f, out float jarDist);
+            string diag = $"overUI={app.Placement.PointerOverUI} rayHitsJar={rayHitsJar} dist={jarDist:0.00} kind={app.Exhibit.Kind} " +
+                          $"exhibit={app.Exhibit.transform.position} jarCentre={app.Exhibit.JarCenterWorld} ray={probeRay.origin}->{probeRay.direction}";
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.AreEqual(AppState.Placing, app.State, "Tap on the jar should pick it up. " + diag);
+            app.PlaceAt(pose, SurfaceKind.Floor);
+            yield return null;
+            Assert.AreEqual(AppState.Placed, app.State);
         }
 
         static void Capture(Camera cam, string file)

@@ -34,7 +34,8 @@ namespace RadiationLab.EditorTools
         const string XrealRigPath = "Packages/com.xreal.xr/Runtime/Prefabs/XR Interaction Setup.prefab";
         const string LegacyScenePath = "Assets/Samples/XREAL XR Plugin/3.1.0/Interaction Basics/HelloMR/HelloMR.unity";
         public const string ApkPath = "Builds/TID-2.0-RadiationLab.apk";
-        const float PedestalHeight = 0.90f;
+        // Jar centre ends up ~0.3 m below eye level (eye height assumed 1.55 m above the floor).
+        const float PedestalHeight = 1.05f;
 
         class Meshes { public Mesh jar, lid, lidWindow, stand, specimen, label, glow, pedBase, column, rim, disc, ring, reticle; }
         class Mats { public Material glass, acrylic, lid, label, ptfe, mineral, glow, alpha, beta, gamma, pedBase, metal, accent, reticle, grid; }
@@ -280,21 +281,21 @@ namespace RadiationLab.EditorTools
             mats.alpha = Mat("M_AlphaTracks", "RadLab/RadiationTracks", m =>
             {
                 m.SetColor("_Color", new Color(1f, 0.50f, 0.24f));
-                m.SetFloat("_Mode", 0f); m.SetFloat("_Width", 0.0011f); m.SetFloat("_TrailLength", 0f);
+                m.SetFloat("_Mode", 0f); m.SetFloat("_Width", 0.0015f); m.SetFloat("_TrailLength", 0f);
                 m.SetFloat("_FadeIn", 0.04f); m.SetFloat("_AfterFade", 0.45f); m.SetFloat("_DistFade", 0f);
                 m.SetFloat("_FlashGain", 2.5f); m.SetFloat("_WaveFreq", 0f);
             });
             mats.beta = Mat("M_BetaTracks", "RadLab/RadiationTracks", m =>
             {
                 m.SetColor("_Color", new Color(0.30f, 0.78f, 1f));
-                m.SetFloat("_Mode", 1f); m.SetFloat("_Width", 0.0006f); m.SetFloat("_TrailLength", 0.035f);
+                m.SetFloat("_Mode", 1f); m.SetFloat("_Width", 0.0009f); m.SetFloat("_TrailLength", 0.035f);
                 m.SetFloat("_FadeIn", 0.03f); m.SetFloat("_AfterFade", 0.25f); m.SetFloat("_DistFade", 0.6f);
                 m.SetFloat("_FlashGain", 3f); m.SetFloat("_WaveFreq", 0f);
             });
             mats.gamma = Mat("M_GammaTracks", "RadLab/RadiationTracks", m =>
             {
                 m.SetColor("_Color", new Color(0.70f, 0.58f, 1f));
-                m.SetFloat("_Mode", 2f); m.SetFloat("_Width", 0.0005f); m.SetFloat("_TrailLength", 0.07f);
+                m.SetFloat("_Mode", 2f); m.SetFloat("_Width", 0.0008f); m.SetFloat("_TrailLength", 0.07f);
                 m.SetFloat("_FadeIn", 0.05f); m.SetFloat("_AfterFade", 0.1f); m.SetFloat("_DistFade", 1f);
                 m.SetFloat("_FlashGain", 0f); m.SetFloat("_WaveFreq", 380f);
             });

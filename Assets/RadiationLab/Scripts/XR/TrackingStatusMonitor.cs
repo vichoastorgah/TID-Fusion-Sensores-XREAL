@@ -16,34 +16,55 @@ namespace RadiationLab
     {
         /// <summary>No XR device running (Editor / tests).</summary>
         NoXR,
-        /// <summary>6DoF tracking is running normally: content is world-locked.</summary>
+        /// <summary>Head position and rotation are tracked: content is world-locked while walking.</summary>
         Tracking,
-        /// <summary>6DoF is initializing, relocalizing or degraded (low light, few features, fast motion).</summary>
+        /// <summary>Tracking temporarily lost (rotation not tracked, or position tracking dropped).</summary>
         Limited,
-        /// <summary>Device or mode only provides rotation (3DoF): world locking while walking is impossible.</summary>
+        /// <summary>Only rotation is provided (3DoF): world locking while walking is impossible on this hardware/mode.</summary>
         OrientationOnly,
     }
 
     /// <summary>
-    /// Aggregates tracking information from the XREAL plugin (tracking type),
-    /// the XR head device (position tracking flags) and, when AR Foundation is
-    /// present, the XREAL session subsystem (state + not-tracking reason).
-    /// Changes are debounced to avoid UI flicker.
+    /// Classifies tracking from what the device actually delivers at runtime (not from configuration):
+    ///  - XREAL plugin: device type, tracking mode, position-tracking feature flag;
+    ///  - XR head device: tracking-state flags (Position / Rotation) and isTracked;
+    ///  - measured head displacement since start (proof that position really changes when walking);
+    ///  - AR Foundation session reason, used only as explanatory text.
+    /// Writes a diagnostic line to the Android log every 2 s: filter logcat with "RadLab".
     /// </summary>
     public class TrackingStatusMonitor : MonoBehaviour
     {
         [SerializeField] float debounceSeconds = 0.35f;
+        [SerializeField] float logIntervalSeconds = 2f;
 
         public TrackingQuality Quality { get; private set; } = TrackingQuality.NoXR;
-        /// <summary>Localization key describing why tracking is limited (empty when tracking).</summary>
+        /// <summary>Localization key describing the limitation (empty when tracking normally).</summary>
         public string ReasonKey { get; private set; } = "";
         public bool IsWorldLockReliable => Quality == TrackingQuality.Tracking;
         public event Action<TrackingQuality> Changed;
 
+        // ---- diagnostics (shown in the panel and logged)
+        public string DeviceName { get; private set; } = "-";
+        public string TrackingModeName { get; private set; } = "-";
+        public bool PositionFeature { get; private set; }
+        public bool HasPositionFlag { get; private set; }
+        public Vector3 HeadPosition { get; private set; }
+        /// <summary>Largest horizontal distance (m) the tracked head has moved from where it started.</summary>
+        public float MaxDisplacement { get; private set; }
+
         TrackingQuality m_Pending;
         string m_PendingReason = "";
         float m_PendingSince;
+        float m_NextLog;
+        bool m_HasStart;
+        Vector3 m_StartPos;
         readonly List<InputDevice> m_Devices = new List<InputDevice>();
+
+        void Start()
+        {
+            Debug.Log($"[RadLab][Track] XR active={XRSettings.isDeviceActive} device='{XRSettings.loadedDeviceName}' stereo={XRSettings.stereoRenderingMode} " +
+                      $"eyeTex={XRSettings.eyeTextureWidth}x{XRSettings.eyeTextureHeight} screen={Screen.width}x{Screen.height}");
+        }
 
         void Update()
         {
@@ -61,6 +82,14 @@ namespace RadiationLab
                 Quality = m_Pending;
                 ReasonKey = m_PendingReason;
                 Changed?.Invoke(Quality);
+                Debug.Log($"[RadLab][Track] quality -> {Quality} ({ReasonKey})");
+            }
+            if (Time.unscaledTime >= m_NextLog && XRSettings.isDeviceActive)
+            {
+                m_NextLog = Time.unscaledTime + logIntervalSeconds;
+                Debug.Log($"[RadLab][Track] device={DeviceName} mode={TrackingModeName} positionFeature={PositionFeature} " +
+                          $"positionFlag={HasPositionFlag} head=({HeadPosition.x:0.000},{HeadPosition.y:0.000},{HeadPosition.z:0.000}) " +
+                          $"maxDisplacement={MaxDisplacement:0.00}m quality={Quality} reason={ReasonKey}{SessionText()}");
             }
         }
 
@@ -74,64 +103,85 @@ namespace RadiationLab
                 return;
             }
 
+            bool sixDofMode = true;
 #if UNITY_ANDROID && !UNITY_EDITOR
-            // XREAL: 6DoF requires glasses with SLAM cameras (e.g. Air 2 Ultra, One Pro + XREAL Eye).
-            if (XREALPlugin.GetTrackingType() != TrackingType.MODE_6DOF)
-            {
-                quality = TrackingQuality.OrientationOnly;
-                reason = XREALPlugin.IsHMDFeatureSupported(XREALSupportedFeature.XREAL_FEATURE_PERCEPTION_HEAD_TRACKING_POSITION)
-                    ? "reason.not6dof" : "reason.no6dofhw";
-                return;
-            }
+            var mode = XREALPlugin.GetTrackingType();
+            TrackingModeName = mode.ToString().Replace("MODE_", "");
+            DeviceName = XREALPlugin.GetDeviceType().ToString().Replace("XREAL_DEVICE_TYPE_", "");
+            PositionFeature = XREALPlugin.IsHMDFeatureSupported(XREALSupportedFeature.XREAL_FEATURE_PERCEPTION_HEAD_TRACKING_POSITION);
+            sixDofMode = mode == TrackingType.MODE_6DOF;
+#else
+            TrackingModeName = "n/a"; DeviceName = XRSettings.loadedDeviceName; PositionFeature = true;
 #endif
-            bool headTracked = true;
+            // What the head device really reports.
+            bool rotation = true, position = true, isTracked = true, hasFlags = false;
             m_Devices.Clear();
             InputDevices.GetDevicesAtXRNode(XRNode.Head, m_Devices);
             if (m_Devices.Count > 0)
             {
                 var head = m_Devices[0];
                 if (head.TryGetFeatureValue(CommonUsages.trackingState, out InputTrackingState st))
-                    headTracked = (st & InputTrackingState.Position) != 0;
-                if (head.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked) && !tracked)
-                    headTracked = false;
-            }
-
-#if RADLAB_ARFOUNDATION
-            var state = ARSession.state;
-            bool sessionKnown = state != ARSessionState.None && state != ARSessionState.Unsupported && state != ARSessionState.CheckingAvailability;
-            if (sessionKnown)
-            {
-                var why = ARSession.notTrackingReason;
-                if (why != NotTrackingReason.None && (state == ARSessionState.SessionInitializing || !headTracked))
                 {
-                    quality = TrackingQuality.Limited;
-                    reason = ReasonFor(why);
-                    return;
+                    hasFlags = true;
+                    rotation = (st & InputTrackingState.Rotation) != 0;
+                    position = (st & InputTrackingState.Position) != 0;
+                }
+                if (head.TryGetFeatureValue(CommonUsages.isTracked, out bool tracked)) isTracked = tracked;
+                if (head.TryGetFeatureValue(CommonUsages.centerEyePosition, out Vector3 p) ||
+                    head.TryGetFeatureValue(CommonUsages.devicePosition, out p))
+                {
+                    HeadPosition = p;
+                    if (!m_HasStart) { m_StartPos = p; m_HasStart = true; }
+                    Vector2 d = new Vector2(p.x - m_StartPos.x, p.z - m_StartPos.z);
+                    MaxDisplacement = Mathf.Max(MaxDisplacement, d.magnitude);
                 }
             }
-#endif
-            if (!headTracked)
+            HasPositionFlag = position && hasFlags;
+
+            if (!sixDofMode || !PositionFeature || (hasFlags && rotation && !position))
+            {
+                // Rotation-only hardware or mode: not an error, a capability limit.
+                quality = TrackingQuality.OrientationOnly;
+                reason = !PositionFeature ? "reason.no6dofhw" : (!sixDofMode ? "reason.not6dof" : "reason.noposition");
+                return;
+            }
+            if (hasFlags && !rotation)
             {
                 quality = TrackingQuality.Limited;
                 reason = "reason.lost";
                 return;
             }
+            if (!isTracked)
+            {
+                quality = TrackingQuality.Limited;
+                reason = SessionReasonKey("reason.lost");
+                return;
+            }
             quality = TrackingQuality.Tracking;
         }
 
-#if RADLAB_ARFOUNDATION
-        static string ReasonFor(NotTrackingReason why)
+        string SessionReasonKey(string fallback)
         {
-            switch (why)
+#if RADLAB_ARFOUNDATION
+            switch (ARSession.notTrackingReason)
             {
                 case NotTrackingReason.Initializing: return "reason.initializing";
                 case NotTrackingReason.Relocalizing: return "reason.relocalizing";
                 case NotTrackingReason.InsufficientLight: return "reason.light";
                 case NotTrackingReason.InsufficientFeatures: return "reason.features";
                 case NotTrackingReason.ExcessiveMotion: return "reason.motion";
-                default: return "reason.lost";
             }
-        }
 #endif
+            return fallback;
+        }
+
+        string SessionText()
+        {
+#if RADLAB_ARFOUNDATION
+            return $" arSession={ARSession.state}/{ARSession.notTrackingReason}";
+#else
+            return "";
+#endif
+        }
     }
 }

@@ -52,7 +52,7 @@ namespace RadiationLab
 
         [Header("Extents")]
         [Tooltip("Gamma tracks fade out between these distances from the specimen (m, 1:1).")]
-        [SerializeField] Vector2 gammaRange = new Vector2(0.42f, 0.62f);
+        [SerializeField] Vector2 gammaRange = new Vector2(0.30f, 0.45f);
         [Tooltip("Cap on how far a beta that passed through the glass is drawn outside (m, 1:1). Real ranges in air are larger.")]
         [SerializeField] float betaOutsideCap = 0.45f;
 
@@ -107,6 +107,10 @@ namespace RadiationLab
                 if (mf != null && mf.sharedMesh != null && (mf.sharedMesh.hideFlags & HideFlags.DontSave) != 0)
                     Destroy(mf.sharedMesh);
         }
+
+        /// <summary>Current rendered intensity of a radiation type (0..1), for diagnostics.</summary>
+        public float GetIntensity(RadiationKind kind) => m_Current[(int)kind] * m_Master;
+        public Renderer GetRenderer(RadiationKind kind) => m_Renderers != null ? m_Renderers[(int)kind] : null;
 
         public void SetKindEnabled(RadiationKind kind, bool on) => m_Target[(int)kind] = on ? 1f : 0f;
         public bool IsKindEnabled(RadiationKind kind) => m_Target[(int)kind] > 0.5f;
@@ -224,7 +228,7 @@ namespace RadiationLab
             p.phase = (float)rng.NextDouble() * p.period;
             p.wallDist = -1f;
             p.widthScale = Mathf.Lerp(0.85f, 1.15f, (float)rng.NextDouble());
-            p.brightness = 0.55f;
+            p.brightness = 0.72f;
             p.tint = Tint(rng, new Color(1f, 0.96f, 0.92f));
             return p;
         }
@@ -280,7 +284,7 @@ namespace RadiationLab
             p.period = PeriodFor(rng, betaPeriod, p.maxDist / p.speed, 0.3f);
             p.phase = (float)rng.NextDouble() * p.period;
             p.widthScale = Mathf.Lerp(0.8f, 1.2f, (float)rng.NextDouble());
-            p.brightness = Mathf.Lerp(0.38f, 0.6f, eNorm);
+            p.brightness = Mathf.Lerp(0.5f, 0.78f, eNorm);
             p.tint = Tint(rng, Color.white);
             return p;
         }
@@ -297,7 +301,7 @@ namespace RadiationLab
             p.phase = (float)rng.NextDouble() * p.period;
             p.wallDist = -1f;
             p.widthScale = Mathf.Lerp(0.8f, 1.2f, (float)rng.NextDouble());
-            p.brightness = 0.40f;
+            p.brightness = 0.52f;
             p.tint = Tint(rng, Color.white);
             return p;
         }

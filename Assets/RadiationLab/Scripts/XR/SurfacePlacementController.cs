@@ -58,7 +58,8 @@ namespace RadiationLab
         public int DetectedHorizontalPlanes { get; private set; }
         /// <summary>Seconds in the current placement session without any valid detected surface.</summary>
         public float SecondsWithoutSurface { get; private set; }
-        public bool PointerOverUI { get; private set; }
+        /// <summary>Set by LabUI each frame when the pointing ray is over one of the panels.</summary>
+        public bool PointerOverUI { get; set; }
 
         static readonly int k_Color = Shader.PropertyToID("_Color");
         static readonly int k_GridAlpha = Shader.PropertyToID("_RadGridAlpha");
@@ -131,6 +132,35 @@ namespace RadiationLab
 
         public void AdjustManualSurface(float delta) => ManualSurfaceY += delta;
 
+        /// <summary>Floor height estimate when no plane is known: eye height minus a typical standing eye height.</summary>
+        public float EstimatedFloorY => (head != null ? head.transform.position.y : 1.55f) - assumedEyeHeight;
+
+        public Camera Head => head;
+
+        /// <summary>Finds a detected horizontal plane under (x, z) that is low enough to be the floor.</summary>
+        public bool TryFindFloorBelow(Vector3 p, out float floorY)
+        {
+            floorY = 0f;
+#if RADLAB_ARFOUNDATION
+            if (planeManager == null || head == null) return false;
+            bool found = false;
+            float bestY = float.MinValue;
+            foreach (var plane in planeManager.trackables)
+            {
+                if (plane == null || plane.subsumedBy != null || plane.alignment != PlaneAlignment.HorizontalUp) continue;
+                if (plane.trackingState == TrackingState.None) continue;
+                float y = plane.transform.position.y;
+                if (head.transform.position.y - y < floorBelowEyes) continue; // tables are not the floor
+                if (!WithinPlane(plane, new Vector3(p.x, y, p.z))) continue;
+                if (y > bestY) { bestY = y; found = true; }
+            }
+            floorY = bestY;
+            return found;
+#else
+            return false;
+#endif
+        }
+
         public void ResetManual()
         {
             ManualMode = false;
@@ -148,7 +178,6 @@ namespace RadiationLab
             Shader.SetGlobalFloat(k_GridAlpha, m_GridAlpha);
             if (!Active || head == null) return;
 
-            PointerOverUI = pointingRay != null && pointingRay.TryGetCurrentUIRaycastResult(out _);
             if (PointerOverUI) return; // keep the last candidate while the user presses a button
 
             Ray ray = GetPointingRay();
@@ -174,8 +203,15 @@ namespace RadiationLab
             UpdateReticle(ray, candidate);
         }
 
-        Ray GetPointingRay()
+        Ray GetPointingRay() => GetPointingRay(out _);
+
+        /// <summary>
+        /// Ray used for placement and UI: XRI controller (if its pose is tracked), else the XREAL
+        /// controller device read directly, else head gaze.
+        /// </summary>
+        public Ray GetPointingRay(out bool fromController)
         {
+            fromController = true;
             if (pointingController != null && pointingController.isActiveAndEnabled)
             {
                 var tracking = pointingController.currentControllerState != null
@@ -188,7 +224,14 @@ namespace RadiationLab
                     return new Ray(t.position, t.forward);
                 }
             }
-            return new Ray(head.transform.position, head.transform.forward);
+            if (XrInput.TryGetXrealControllerPose(out var local) && origin != null && origin.CameraFloorOffsetObject != null)
+            {
+                Transform space = origin.CameraFloorOffsetObject.transform;
+                return new Ray(space.TransformPoint(local.position), space.rotation * (local.rotation * Vector3.forward));
+            }
+            fromController = false;
+            Transform h = head != null ? head.transform : Camera.main.transform;
+            return new Ray(h.position, h.forward);
         }
 
         Quaternion FaceUser(Vector3 pos)

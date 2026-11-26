@@ -1,16 +1,17 @@
 using System;
 using UnityEngine;
-#if UNITY_EDITOR
-using UnityEngine.InputSystem;
-#endif
 
 namespace RadiationLab
 {
     public enum AppState { Placing, Placed }
 
     /// <summary>
-    /// Top-level flow: Placing (reticle + preview on detected surfaces) -> Placed
-    /// (anchored, radiation running, user walks around) -> Reposition/Reset.
+    /// Simple flow designed for "put on the glasses and look":
+    ///  1. On launch the exhibit appears immediately ~1.3 m in front of the user on the estimated
+    ///     floor, already anchored, with radiation running.
+    ///  2. For the first seconds, if XREAL detects the real floor under it, it settles onto that floor.
+    ///  3. To move it: point at the jar and tap (or press "Mover") -> it follows the pointer over
+    ///     detected surfaces -> tap again to drop it. Feedback: toast + contact-ring pulse + haptic.
     /// </summary>
     [DefaultExecutionOrder(-20)]
     public class RadLabApp : MonoBehaviour
@@ -19,19 +20,34 @@ namespace RadiationLab
         [SerializeField] SurfacePlacementController placement;
         [SerializeField] WorldAnchorController anchors;
         [SerializeField] TrackingStatusMonitor tracking;
-        [Tooltip("If plane detection is not running at all, switch to manual placement after this many seconds.")]
-        [SerializeField] float autoManualAfterSeconds = 5f;
-        [Tooltip("Ignore confirm presses this long after entering placement (avoids accidental placement).")]
-        [SerializeField] float confirmGraceSeconds = 0.4f;
+        [SerializeField] LabUI ui;
+
+        [Header("Immediate visualization")]
+        [SerializeField] bool autoPlaceOnStart = true;
+        [Tooltip("Wait for the first head poses before auto-placing (s).")]
+        [SerializeField] float autoPlaceDelay = 0.8f;
+        [SerializeField] float autoPlaceDistance = 1.3f;
+        [Tooltip("For this long after auto-placement, snap onto the real floor once XREAL detects it (s).")]
+        [SerializeField] float floorSnapWindow = 25f;
+
+        [Header("Placement")]
+        [Tooltip("Switch to the manual virtual surface if nothing is detected for this long while moving (s).")]
+        [SerializeField] float autoManualAfterSeconds = 6f;
+        [SerializeField] float confirmGraceSeconds = 0.35f;
 
         public AppState State { get; private set; } = AppState.Placing;
         public SpecimenExhibit Exhibit => exhibit;
         public SurfacePlacementController Placement => placement;
         public WorldAnchorController Anchors => anchors;
         public TrackingStatusMonitor Tracking => tracking;
+        public bool HasBeenPlaced { get; private set; }
         public event Action StateChanged;
 
         float m_PlacingSince;
+        float m_StartTime;
+        float m_SnapUntil;
+        Pose m_LastPose;
+        SurfaceKind m_LastKind;
 
         void Awake()
         {
@@ -39,6 +55,7 @@ namespace RadiationLab
             if (placement == null) placement = FindObjectOfType<SurfacePlacementController>(true);
             if (anchors == null) anchors = FindObjectOfType<WorldAnchorController>(true);
             if (tracking == null) tracking = FindObjectOfType<TrackingStatusMonitor>(true);
+            if (ui == null) ui = FindObjectOfType<LabUI>(true);
             // The exhibit must live in world space, never under the camera or the XR rig.
             if (exhibit != null && exhibit.transform.parent != null) exhibit.transform.SetParent(null, true);
         }
@@ -48,8 +65,19 @@ namespace RadiationLab
 
         void Start()
         {
+            m_StartTime = Time.time;
             RefreshPlacard();
-            EnterPlacing();
+            if (autoPlaceOnStart)
+            {
+                // Hidden for a moment while the first head poses arrive, then placed automatically.
+                State = AppState.Placing;
+                exhibit.gameObject.SetActive(false);
+                placement.EndPlacement();
+            }
+            else
+            {
+                EnterPlacing();
+            }
         }
 
         void RefreshPlacard()
@@ -60,80 +88,138 @@ namespace RadiationLab
         void Update()
         {
             if (exhibit == null || placement == null) return;
+            bool pressed = XrInput.PressedThisFrame(placement.PointingController);
 
-            if (State == AppState.Placing)
+            if (!HasBeenPlaced && autoPlaceOnStart && !placement.Active)
             {
-                var c = placement.Current;
-                if (c.valid)
-                {
-                    if (!exhibit.gameObject.activeSelf) exhibit.gameObject.SetActive(true);
-                    exhibit.Configure(c.kind);
-                    exhibit.transform.SetPositionAndRotation(c.pose.position, c.pose.rotation);
-                }
-                else if (exhibit.gameObject.activeSelf)
-                {
-                    exhibit.gameObject.SetActive(false);
-                }
-
-                if (!placement.ManualMode && !placement.PlaneDetectionAvailable && Time.time - m_PlacingSince > autoManualAfterSeconds)
-                    placement.SetManualMode(true);
-
-                if (ConfirmPressed()) ConfirmPlacement();
+                if (Time.time - m_StartTime >= autoPlaceDelay) AutoPlace();
+                return;
             }
-            else
-            {
-                bool degraded = tracking != null &&
-                    (tracking.Quality == TrackingQuality.Limited ||
-                     (tracking.Quality == TrackingQuality.Tracking && anchors != null && !anchors.AnchorTracked));
-                exhibit.SetTrackingDegraded(degraded);
-            }
+
+            if (State == AppState.Placing) UpdatePlacing(pressed);
+            else UpdatePlaced(pressed);
         }
 
-        bool ConfirmPressed()
+        void UpdatePlacing(bool pressed)
         {
-            if (Time.time - m_PlacingSince < confirmGraceSeconds) return false;
-            if (placement.PointerOverUI) return false;
-            bool pressed = false;
-            var ctrl = placement.PointingController;
-            if (ctrl != null && ctrl.isActiveAndEnabled)
+            var c = placement.Current;
+            if (c.valid)
             {
-                pressed = ctrl.selectInteractionState.activatedThisFrame ||
-                          ctrl.activateInteractionState.activatedThisFrame ||
-                          ctrl.uiPressInteractionState.activatedThisFrame;
+                if (!exhibit.gameObject.activeSelf) exhibit.gameObject.SetActive(true);
+                exhibit.Configure(c.kind);
+                exhibit.transform.SetPositionAndRotation(c.pose.position, c.pose.rotation);
             }
-#if UNITY_EDITOR
-            if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) pressed = true;
-#endif
-            return pressed;
+            else if (exhibit.gameObject.activeSelf)
+            {
+                exhibit.gameObject.SetActive(false);
+            }
+
+            float t = Time.time - m_PlacingSince;
+            if (!placement.ManualMode &&
+                ((!placement.PlaneDetectionAvailable && t > autoManualAfterSeconds) || placement.SecondsWithoutSurface > autoManualAfterSeconds))
+            {
+                placement.SetManualMode(true);
+                ui?.ShowToast("toast.manual");
+                StateChanged?.Invoke();
+            }
+
+            if (pressed && t >= confirmGraceSeconds && !placement.PointerOverUI)
+            {
+                if (placement.Current.valid) ConfirmPlacement();
+                else ui?.ShowToast("toast.nosurface");
+            }
         }
 
-        // ------------------------------------------------------------------ public actions (UI)
+        void UpdatePlaced(bool pressed)
+        {
+            // Dim only on head-tracking problems (anchor state alone can be "limited" while the map grows).
+            bool degraded = tracking != null && tracking.Quality == TrackingQuality.Limited;
+            exhibit.SetTrackingDegraded(degraded);
+            // Rotation-only hardware (e.g. XREAL One without XREAL Eye): turn the specimen instead of walking around it.
+            exhibit.Turntable = tracking != null && tracking.Quality == TrackingQuality.OrientationOnly;
+
+            // Auto-placement can happen before XREAL's anchor subsystem is running: upgrade to a spatial anchor later.
+            if (anchors != null && !anchors.UsingSpatialAnchor && !anchors.AnchorRejected && anchors.AnchorsAvailable &&
+                tracking != null && tracking.IsWorldLockReliable)
+                anchors.Anchor(exhibit.transform, new Pose(exhibit.transform.position, exhibit.transform.rotation));
+
+            // Settle onto the real floor once it is detected (only shortly after the automatic placement).
+            if (Time.time < m_SnapUntil && m_LastKind == SurfaceKind.Floor &&
+                placement.TryFindFloorBelow(m_LastPose.position, out float floorY) &&
+                Mathf.Abs(floorY - m_LastPose.position.y) > 0.02f)
+            {
+                var p = m_LastPose;
+                p.position.y = floorY;
+                m_SnapUntil = 0f;
+                PlaceAt(p, SurfaceKind.Floor, silent: true);
+                ui?.ShowToast("toast.snapped");
+            }
+
+            // Point at the jar and tap to pick it up.
+            if (pressed && !placement.PointerOverUI)
+            {
+                Ray ray = placement.GetPointingRay(out _);
+                if (exhibit.RayHits(ray, 6f, out _)) Reposition();
+            }
+        }
+
+        void AutoPlace()
+        {
+            var head = placement.Head != null ? placement.Head.transform : Camera.main.transform;
+            Vector3 fwd = head.forward; fwd.y = 0f;
+            if (fwd.sqrMagnitude < 1e-4f) fwd = Vector3.forward;
+            fwd.Normalize();
+            Vector3 pos = head.position + fwd * autoPlaceDistance;
+            pos.y = placement.TryFindFloorBelow(pos, out float floorY) ? floorY : placement.EstimatedFloorY;
+            var rot = Quaternion.LookRotation(-fwd, Vector3.up); // label faces the user
+            PlaceAt(new Pose(pos, rot), SurfaceKind.Floor, silent: true);
+            m_SnapUntil = Time.time + floorSnapWindow;
+            ui?.ShowToast("toast.ready");
+        }
+
+        // ------------------------------------------------------------------ public actions
 
         public void ConfirmPlacement()
         {
-            if (State != AppState.Placing || !placement.Current.valid) return;
+            if (State != AppState.Placing) return;
+            if (!placement.Current.valid)
+            {
+                ui?.ShowToast("toast.nosurface");
+                return;
+            }
             PlaceAt(placement.Current.pose, placement.Current.kind);
-            var ctrl = placement.PointingController;
-            if (ctrl != null) ctrl.SendHapticImpulse(0.3f, 0.08f);
         }
 
         /// <summary>Places and anchors the exhibit at a world pose (also used by automated tests).</summary>
-        public void PlaceAt(Pose pose, SurfaceKind kind)
+        public void PlaceAt(Pose pose, SurfaceKind kind, bool silent = false)
         {
             exhibit.gameObject.SetActive(true);
             exhibit.Configure(kind);
             anchors.Anchor(exhibit.transform, pose);
             exhibit.SetPreview(false);
             exhibit.SetTrackingDegraded(false);
+            exhibit.PlayPlacedPulse();
             placement.EndPlacement();
+            m_LastPose = pose;
+            m_LastKind = kind;
+            HasBeenPlaced = true;
             State = AppState.Placed;
+            if (!silent)
+            {
+                m_SnapUntil = 0f; // the user chose this spot: never move it automatically
+                ui?.ShowToast("toast.placed");
+                var ctrl = placement.PointingController;
+                if (ctrl != null) ctrl.SendHapticImpulse(0.35f, 0.08f);
+            }
             StateChanged?.Invoke();
         }
 
+        /// <summary>Picks the exhibit up: it follows the pointer until the next tap.</summary>
         public void Reposition()
         {
             anchors.Release(exhibit.transform);
             EnterPlacing();
+            ui?.ShowToast("toast.moving");
         }
 
         public void ResetExperience()
@@ -141,12 +227,11 @@ namespace RadiationLab
             exhibit.ResetSettings();
             placement.ResetManual();
             anchors.Release(exhibit.transform);
-            EnterPlacing();
-        }
-
-        public void ToggleManualMode()
-        {
-            placement.SetManualMode(!placement.ManualMode);
+            HasBeenPlaced = false;
+            m_StartTime = Time.time;
+            exhibit.gameObject.SetActive(false);
+            placement.EndPlacement();
+            State = AppState.Placing;
             StateChanged?.Invoke();
         }
 

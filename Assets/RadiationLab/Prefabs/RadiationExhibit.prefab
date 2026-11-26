@@ -645,7 +645,7 @@ Transform:
   m_GameObject: {fileID: 4279835779475438221}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.9, z: 0}
+  m_LocalPosition: {x: 0, y: 1.05, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -811,7 +811,7 @@ MonoBehaviour:
   alphaPeriod: {x: 1.6, y: 3.6}
   betaPeriod: {x: 1.2, y: 2.8}
   gammaPeriod: {x: 1.4, y: 2.8}
-  gammaRange: {x: 0.42, y: 0.62}
+  gammaRange: {x: 0.3, y: 0.45}
   betaOutsideCap: 0.45
   timeScale: 1
 --- !u!1 &5101112876625518621
@@ -1211,7 +1211,7 @@ MonoBehaviour:
   jarRoot: {fileID: 1041885936411657386}
   pedestal: {fileID: 6493060475555866279}
   pedestalTop: {fileID: 4785123034502318142}
-  pedestalHeight: 0.9
+  pedestalHeight: 1.05
   contactRing: {fileID: 4115383270320080547}
   contactRingRenderer: {fileID: 478344808591508728}
   dimmableRenderers:
@@ -1228,6 +1228,7 @@ MonoBehaviour:
   - 2
   - 3
   defaultScaleIndex: 1
+  turntableSpeed: 12
 --- !u!1 &6172372065234460560
 GameObject:
   m_ObjectHideFlags: 0

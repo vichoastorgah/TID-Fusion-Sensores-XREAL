@@ -25,7 +25,7 @@ namespace RadiationLab
         [SerializeField] GameObject pedestal;
         [Tooltip("Platform rim + acrylic disc; scaled in XZ to fit the jar footprint.")]
         [SerializeField] Transform pedestalTop;
-        [SerializeField] float pedestalHeight = 0.90f;
+        [SerializeField] float pedestalHeight = 1.05f;
         [SerializeField] Transform contactRing;
         [SerializeField] Renderer contactRingRenderer;
         [Tooltip("Renderers whose shader exposes _Dim (glass, acrylic, glow, mineral).")]
@@ -103,9 +103,18 @@ namespace RadiationLab
 
         void Update()
         {
-            float target = m_Preview ? 0.5f : (m_Degraded ? 0.3f : 1f);
+            // Degraded tracking dims only moderately: the radiation must stay clearly visible.
+            float target = m_Preview ? 0.5f : (m_Degraded ? 0.6f : 1f);
             m_Dim = Mathf.MoveTowards(m_Dim, target, Time.deltaTime * 2.5f);
-            if (emitter != null) emitter.SetMasterIntensity(m_Preview ? 0f : (m_Degraded ? 0.2f : 1f));
+            // Radiation stays visible even while the jar is being moved.
+            if (emitter != null) emitter.SetMasterIntensity(m_Preview ? 0.5f : (m_Degraded ? 0.6f : 1f));
+
+            // Turntable for rotation-only (3DoF) hardware: lets the user see every side without walking.
+            if (Turntable && jarRoot != null)
+            {
+                m_Yaw = Mathf.Repeat(m_Yaw + turntableSpeed * Time.deltaTime, 360f);
+                jarRoot.localRotation = Quaternion.Euler(0f, m_Yaw, 0f);
+            }
 
             if (Mathf.Abs(m_Dim - m_AppliedDim) > 0.002f)
             {
@@ -125,6 +134,7 @@ namespace RadiationLab
             if (contactRingRenderer != null)
             {
                 float pulse = m_Preview ? 0.75f + 0.25f * Mathf.Sin(Time.time * 4f) : 0.32f;
+                if (Time.time < m_PulseUntil) pulse = Mathf.Lerp(0.32f, 1.6f, (m_PulseUntil - Time.time) / 1.2f);
                 contactRingRenderer.GetPropertyBlock(m_Block);
                 m_Block.SetFloat(k_Intensity, pulse);
                 contactRingRenderer.SetPropertyBlock(m_Block);
@@ -139,7 +149,7 @@ namespace RadiationLab
 
             if (pedestal != null) pedestal.SetActive(onPedestal);
             jarRoot.localPosition = new Vector3(0f, onPedestal ? pedestalHeight : 0f, 0f);
-            jarRoot.localRotation = Quaternion.identity;
+            jarRoot.localRotation = Quaternion.Euler(0f, m_Yaw, 0f);
             jarRoot.localScale = Vector3.one * s;
 
             if (pedestalTop != null)
@@ -170,6 +180,37 @@ namespace RadiationLab
                     placardRoot.localRotation = Quaternion.Euler(72f, 180f, 0f);
                 }
             }
+        }
+
+        float m_PulseUntil;
+        float m_Yaw;
+        [Tooltip("Turntable speed used on rotation-only (3DoF) hardware (deg/s).")]
+        [SerializeField] float turntableSpeed = 12f;
+
+        /// <summary>When true the jar (with its radiation) turns slowly about its vertical axis.</summary>
+        public bool Turntable { get; set; }
+
+        /// <summary>Short bright pulse of the contact ring: visual confirmation of a successful placement.</summary>
+        public void PlayPlacedPulse() => m_PulseUntil = Time.time + 1.2f;
+
+        /// <summary>Distance along the ray to the exhibit's bounding cylinder (jar and, on the floor, the pedestal top).</summary>
+        public bool RayHits(Ray ray, float maxDistance, out float distance)
+        {
+            distance = 0f;
+            if (!gameObject.activeInHierarchy) return false;
+            float s = DisplayScale;
+            float radius = jar.outerRadius * s + 0.05f;
+            float y0 = transform.position.y + (Kind == SurfaceKind.Floor ? pedestalHeight - 0.15f : 0f);
+            float y1 = transform.position.y + (Kind == SurfaceKind.Floor ? pedestalHeight : 0f) + jar.TotalHeight * s + 0.04f;
+            Vector3 c = transform.position;
+            for (float d = 0.05f; d <= maxDistance; d += 0.01f)
+            {
+                Vector3 p = ray.GetPoint(d);
+                if (p.y < y0 || p.y > y1) continue;
+                float dx = p.x - c.x, dz = p.z - c.z;
+                if (dx * dx + dz * dz <= radius * radius) { distance = d; return true; }
+            }
+            return false;
         }
 
         /// <summary>Applies layout outside Play mode (editor validation renders).</summary>
