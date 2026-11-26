@@ -14,7 +14,8 @@ Last updated: 2026-11-26 17:20. Lets a new session continue without repeating th
 | Other | XRI 2.6.5, Input System 1.14.0, Core Utils 2.5.2, XR Management 4.5.3, TMP 3.0.7 |
 | App | `TID 2.0`, version 2.0 (code 2), id `com.tuuniversidad.tid20` (installs next to TID 1.4) |
 | Git | local repo, branch `main`, no remote. Last commit: see `git log -1` (milestone "Fix Beam Pro input…") |
-| APK | `Builds/TID-2.0-RadiationLab.apk` (132.7 MB, built 17:18, 0 errors) |
+| APK (current) | **`Builds/TID-2.1-RadiationLab-Compton.apk`** (v2.1, versionCode 3, built 17:40, 0 errors) |
+| APK (stable backup) | `Builds/Stable/TID-2.0-RadiationLab_STABLE_6DoF_2026-11-26.apk` = v2.0, **confirmed by the user on Beam Pro + XREAL One: 6DoF works, jar and radiation visible**. Git tag `v2.0-stable`. |
 | Backups | `_Backup_pre_RadiationLab_2026-11-26/` (configs before any change; not in git) |
 
 Earlier projects (`~/TID`, `~/TID 1`, `~/TID 1.2`) were checked: all use the XREAL SDK with initial tracking 6DoF;
@@ -73,6 +74,37 @@ Tests: `Tests/RadLabPlayModeTests.cs`. Scene: `Scenes/RadiationLab.unity` (gener
 "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath "C:\Users\ginoa\TID 1.1.3" -buildTarget Android -runTests -testPlatform PlayMode -testResults Builds\Validation\playmode_results.xml -logFile tests.log
 ```
 Install: `adb install -r Builds\TID-2.0-RadiationLab.apk` · Logs: `adb logcat -s Unity` (look for `[RadLab]`, `XREALXRLoader`, `Device Category`).
+
+## 6b. v2.1 — Compton demonstration + Beam Pro button (on top of the stable v2.0; tracking/jar/radiation untouched)
+
+User feedback on v2.0 (device test): jar visible, radiation visible, **6DoF works perfectly on Beam Pro + XREAL One
+without Eye** (so `TrackingStatusMonitor` reports Tracking; the 3DoF turntable path stays dormant).
+
+**Click input (`XR/XrInput.cs`, `XR/AndroidKeyBridge.cs`, `Plugins/Android/RadLabKeyBridge.java`)**
+- XREAL SDK virtual controller (Beam Pro screen) exposes: touchpad = `TriggerButton` (+`Primary2DAxis`), Home =
+  `MenuButton`, App = `CustomButton0`. None is red. The **red physical side button is not part of the XREAL SDK**.
+- Accepted as click: touchpad tap (`XREALController.TriggerButton`), any Input System button except touchscreen /
+  mouse / Escape, and any raw Android key except Home/Back/Power/Volume/Menu/AppSwitch, captured by
+  `RadLabKeyBridge.java` (wraps the Unity window callback, delegates everything, does not replace the activity).
+- 0.3 s refractory period = one click per press even if several sources fire.
+- **Unverified on device:** whether the Beam Pro OS forwards the red button to apps. Diagnostics show
+  "Tecla Android: KEYCODE_… (code N)" and logcat `RadLabKeyBridge`/`[RadLab][Input]` lines → if nothing appears
+  when pressing it, the system consumes it and it cannot be used; the touchpad tap remains the click.
+- Pointer: line turns white + cursor dot grows + button scales 1.08 when a button is selectable. Start toast explains
+  how to select (9 s).
+
+**Compton effect (`Exhibit/ComptonDemo.cs`, shader `RadLab/ComptonLine`, materials `M_ComptonLine`, `M_ComptonHead`)**
+- Panel button "Compton" toggles it; repeats automatically every ~9 s with a new geometry and the next gamma line
+  (609.3, 351.9, 1120.3, 295.2 keV — Bi-214 / Pb-214).
+- Exact free-electron kinematics: E' = E/(1+(E/mc²)(1−cosθ)), T = E−E', p_e = p_γ − p_γ'. θ from Klein–Nishina,
+  θ < 25° rejected (didactic bias). Validation checks E'(609.3 keV, 90°) = 277.9 keV and energy + relativistic
+  momentum conservation for 200 angles (max rel. error 1e-5).
+- Visuals: incident photon white wave train, white flash at the interaction point, scattered photon pink with longer
+  wavelength (∝ 1/E), recoil electron yellow-green, slower (v = βc), irregular trail, stops at the glass; billboard
+  labels with energies and angle. Interaction in the air inside the jar. Background radiation at 60% while active
+  (never off). Child of the jar root → follows scale, never moves the jar.
+- Tests: PlayMode test taps the Compton button, waits for ≥2 events, checks E'<E, energy conservation, direction
+  change, background stays on, jar pose/scale unchanged, double press = 1 click, second tap disables and restores.
 
 ## 7. Pending / next steps
 

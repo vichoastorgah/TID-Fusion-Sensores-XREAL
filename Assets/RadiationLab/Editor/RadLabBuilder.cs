@@ -33,12 +33,13 @@ namespace RadiationLab.EditorTools
         const string PlanePrefabPath = Root + "/Prefabs/RadLabARPlane.prefab";
         const string XrealRigPath = "Packages/com.xreal.xr/Runtime/Prefabs/XR Interaction Setup.prefab";
         const string LegacyScenePath = "Assets/Samples/XREAL XR Plugin/3.1.0/Interaction Basics/HelloMR/HelloMR.unity";
-        public const string ApkPath = "Builds/TID-2.0-RadiationLab.apk";
+        // v2.1 = Compton demonstration + Beam Pro physical-button click. v2.0 stable kept in Builds/Stable/.
+        public const string ApkPath = "Builds/TID-2.1-RadiationLab-Compton.apk";
         // Jar centre ends up ~0.3 m below eye level (eye height assumed 1.55 m above the floor).
         const float PedestalHeight = 1.05f;
 
         class Meshes { public Mesh jar, lid, lidWindow, stand, specimen, label, glow, pedBase, column, rim, disc, ring, reticle; }
-        class Mats { public Material glass, acrylic, lid, label, ptfe, mineral, glow, alpha, beta, gamma, pedBase, metal, accent, reticle, grid; }
+        class Mats { public Material glass, acrylic, lid, label, ptfe, mineral, glow, alpha, beta, gamma, pedBase, metal, accent, reticle, grid, comptonLine, comptonHead; }
 
         // ------------------------------------------------------------------ entry points
 
@@ -304,6 +305,11 @@ namespace RadiationLab.EditorTools
             mats.accent = Mat("M_ContactRing", "RadLab/AccentGlow", m => { m.SetColor("_Color", new Color(0.25f, 0.92f, 0.85f)); m.SetFloat("_Intensity", 0.35f); m.SetFloat("_Softness", 0.45f); });
             mats.reticle = Mat("M_Reticle", "RadLab/AccentGlow", m => { m.SetColor("_Color", Color.white); m.SetFloat("_Intensity", 1f); m.SetFloat("_Softness", 0.3f); });
             mats.grid = Mat("M_PlaneGrid", "RadLab/PlaneGrid", m => { });
+            mats.comptonLine = Mat("M_ComptonLine", "RadLab/ComptonLine", m => { });
+            mats.comptonHead = Mat("M_ComptonHead", "RadLab/SourceGlow", m =>
+            {
+                m.SetColor("_Color", Color.white); m.SetFloat("_Intensity", 1.3f); m.SetFloat("_Power", 1.6f); m.SetFloat("_Pulse", 0f);
+            });
             return mats;
         }
 
@@ -388,6 +394,11 @@ namespace RadiationLab.EditorTools
             var be = MeshObj("BetaTracks", rad.transform, null, ma.beta);
             var g = MeshObj("GammaTracks", rad.transform, null, ma.gamma);
             emitter.Configure(j, specimen.GetComponent<MeshFilter>(), a.GetComponent<MeshFilter>(), be.GetComponent<MeshFilter>(), g.GetComponent<MeshFilter>());
+
+            // Compton scattering demonstration (off by default; toggled from the panel).
+            var comptonGo = Child("ComptonDemo", jarRoot.transform);
+            var compton = comptonGo.AddComponent<ComptonDemo>();
+            compton.EditorConfigure(j, specimen.GetComponent<MeshFilter>(), emitter, me.glow, ma.comptonLine, ma.comptonHead);
 
             // Surface contact ring (grounding cue on the real floor / table).
             var ring = MeshObj("ContactRing", root.transform, me.ring, ma.accent);
@@ -503,8 +514,8 @@ namespace RadiationLab.EditorTools
             EditorBuildSettings.scenes = scenes.ToArray();
 
             PlayerSettings.productName = "TID 2.0";
-            PlayerSettings.bundleVersion = "2.0";
-            PlayerSettings.Android.bundleVersionCode = 2;
+            PlayerSettings.bundleVersion = "2.1";
+            PlayerSettings.Android.bundleVersionCode = 3;
             PlayerSettings.SetApplicationIdentifier(BuildTargetGroup.Android, "com.tuuniversidad.tid20");
 
             // XREAL requirements (already satisfied by the original project; enforced here).

@@ -47,7 +47,7 @@ namespace RadiationLab
         Image m_Dot, m_MiniDot;
         TMP_Text m_Status, m_MiniStatus, m_Title, m_Hint;
         GameObject m_RowPlacing, m_RowPlacedA, m_RowPlacedB, m_HeightButtons;
-        Button m_Alpha, m_Beta, m_Gamma;
+        Button m_Alpha, m_Beta, m_Gamma, m_ComptonButton;
         TMP_Text m_ManualLabel, m_ScaleLabel;
         RectTransform m_Info;
         TMP_Text m_InfoBody;
@@ -130,7 +130,13 @@ namespace RadiationLab
                 var cursor = m_Surfaces[s].cursor;
                 bool show = over && s == hitSurface;
                 if (cursor.gameObject.activeSelf != show) cursor.gameObject.SetActive(show);
-                if (show) cursor.position = hit - m_Surfaces[s].canvas.forward * 0.002f;
+                if (show)
+                {
+                    cursor.position = hit - m_Surfaces[s].canvas.forward * 0.002f;
+                    cursor.localScale = Vector3.one * (hovered != null ? 1.4f : 1f);
+                    var img = cursor.GetComponent<Image>();
+                    if (img != null) img.color = hovered != null ? Color.white : new Color(0.45f, 1f, 0.92f, 0.95f);
+                }
             }
             UpdatePointerLine(ray, fromController, over, hit);
 
@@ -146,9 +152,17 @@ namespace RadiationLab
         {
             if (b == m_Hovered) return;
             if (m_EventData == null) m_EventData = new PointerEventData(EventSystem.current);
-            if (m_Hovered != null) m_Hovered.OnPointerExit(m_EventData);
+            if (m_Hovered != null)
+            {
+                m_Hovered.OnPointerExit(m_EventData);
+                m_Hovered.transform.localScale = Vector3.one;
+            }
             m_Hovered = b;
-            if (m_Hovered != null) m_Hovered.OnPointerEnter(m_EventData);
+            if (m_Hovered != null)
+            {
+                m_Hovered.OnPointerEnter(m_EventData);
+                m_Hovered.transform.localScale = Vector3.one * 1.08f; // "this can be selected" cue
+            }
         }
 
         void UpdatePointerLine(Ray ray, bool fromController, bool overPanel, Vector3 panelHit)
@@ -164,6 +178,12 @@ namespace RadiationLab
             else end = ray.origin + ray.direction * 1.2f;
             m_Line.SetPosition(0, start);
             m_Line.SetPosition(1, end);
+            var mat = m_Line.sharedMaterial;
+            if (mat != null)
+            {
+                mat.SetColor("_Color", m_Hovered != null ? Color.white : new Color(0.35f, 0.95f, 0.88f));
+                mat.SetFloat("_Intensity", m_Hovered != null ? 1.1f : 0.7f);
+            }
         }
 
         void BuildPointerLine()
@@ -285,6 +305,14 @@ namespace RadiationLab
                     sb.AppendLine($"  _RadTime={Shader.GetGlobalFloat("_RadTime"):0.0}");
                 }
             }
+            sb.AppendLine($"Entrada: último botón {XrInput.LastButtonPath} (hace {(XrInput.LastButtonTime < 0 ? -1 : Time.unscaledTime - XrInput.LastButtonTime):0.0}s)  clics {XrInput.AcceptedClicks}");
+            sb.AppendLine($"Tecla Android: {AndroidKeyBridge.LastKey}  puente={AndroidKeyBridge.Installed}");
+            var cd = app.Compton;
+            if (cd != null && cd.Active)
+            {
+                var ce = cd.Current;
+                sb.AppendLine($"Compton #{cd.EventCount}: E0={ce.E0:0.0} θ={ce.thetaDeg:0}° E'={ce.E1:0.0} Te={ce.Te:0.0} keV  ángulo e={ce.electronAngleDeg:0}°");
+            }
             sb.AppendLine($"Último error: {m_LastError}");
             m_DiagText.text = sb.ToString();
         }
@@ -382,6 +410,7 @@ namespace RadiationLab
             string hint;
             var tr = app.Tracking;
             if (tr != null && tr.Quality == TrackingQuality.OrientationOnly && app.State == AppState.Placed) hint = Localization.T("hint.3dofturn");
+            else if (app.State == AppState.Placed && app.Compton != null && app.Compton.Active) hint = Localization.T("hint.compton");
             else if (app.State == AppState.Placed)
                 hint = app.Exhibit.IsDegraded ? Localization.T("hint.degraded") : Localization.T("hint.placed");
             else
@@ -477,6 +506,8 @@ namespace RadiationLab
                     StyleToggle(m_Alpha, kAlpha, e.IsKindEnabled(RadiationKind.Alpha));
                     StyleToggle(m_Beta, kBeta, e.IsKindEnabled(RadiationKind.Beta));
                     StyleToggle(m_Gamma, kGamma, e.IsKindEnabled(RadiationKind.Gamma));
+                    var compton = app.Compton;
+                    StyleToggle(m_ComptonButton, new Color(1f, 0.42f, 0.80f), compton != null && compton.Active);
                 }
             }
             if (m_InfoVisible) UpdateInfoCard(false);
@@ -496,24 +527,24 @@ namespace RadiationLab
         void BuildPanel()
         {
             // Minimal panel: status, one hint line, one row of buttons.
-            var canvas = CreateCanvas("RadLab Control Panel", new Vector2(500f, 220f), panelScale);
+            var canvas = CreateCanvas("RadLab Control Panel", new Vector2(540f, 220f), panelScale);
             m_Panel = (RectTransform)canvas.transform;
 
-            m_PanelFull = Rect("Full", m_Panel, new Vector2(500f, 220f), Vector2.zero);
-            Img("Border", m_PanelFull, new Vector2(504f, 224f), Vector2.zero, m_Rounded, new Color(kAccent.r, kAccent.g, kAccent.b, 0.45f));
-            Img("Background", m_PanelFull, new Vector2(500f, 220f), Vector2.zero, m_Rounded, new Color(0.03f, 0.05f, 0.07f, 0.86f));
+            m_PanelFull = Rect("Full", m_Panel, new Vector2(540f, 220f), Vector2.zero);
+            Img("Border", m_PanelFull, new Vector2(544f, 224f), Vector2.zero, m_Rounded, new Color(kAccent.r, kAccent.g, kAccent.b, 0.45f));
+            Img("Background", m_PanelFull, new Vector2(540f, 220f), Vector2.zero, m_Rounded, new Color(0.03f, 0.05f, 0.07f, 0.86f));
 
-            m_Dot = Img("StatusDot", m_PanelFull, new Vector2(16f, 16f), new Vector2(-226f, 86f), m_Circle, Color.gray);
-            m_Status = Text("Status", m_PanelFull, new Vector2(380f, 34f), new Vector2(-18f, 86f), 18f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft, kSubtle);
-            Button("Minimize", m_PanelFull, new Vector2(42f, 36f), new Vector2(225f, 86f), null, OnToggleMinimize, kButton).GetComponentInChildren<TMP_Text>().text = "–";
+            m_Dot = Img("StatusDot", m_PanelFull, new Vector2(16f, 16f), new Vector2(-246f, 86f), m_Circle, Color.gray);
+            m_Status = Text("Status", m_PanelFull, new Vector2(380f, 34f), new Vector2(-38f, 86f), 18f, FontStyles.Normal, TextAlignmentOptions.MidlineLeft, kSubtle);
+            Button("Minimize", m_PanelFull, new Vector2(42f, 36f), new Vector2(245f, 86f), null, OnToggleMinimize, kButton).GetComponentInChildren<TMP_Text>().text = "–";
             // Hidden diagnostics toggle: tap the status line.
-            var diagToggle = Button("StatusDiagnostics", m_PanelFull, new Vector2(400f, 36f), new Vector2(-30f, 86f), null, ToggleDiagnostics, new Color(1f, 1f, 1f, 0f));
+            var diagToggle = Button("StatusDiagnostics", m_PanelFull, new Vector2(400f, 36f), new Vector2(-50f, 86f), null, ToggleDiagnostics, new Color(1f, 1f, 1f, 0f));
             diagToggle.GetComponentInChildren<TMP_Text>().text = "";
             diagToggle.transform.SetSiblingIndex(m_Status.transform.GetSiblingIndex());
 
-            m_Title = Text("Title", m_PanelFull, new Vector2(470f, 34f), new Vector2(0f, 50f), 23f, FontStyles.Bold, TextAlignmentOptions.Center, kText);
+            m_Title = Text("Title", m_PanelFull, new Vector2(510f, 34f), new Vector2(0f, 50f), 23f, FontStyles.Bold, TextAlignmentOptions.Center, kText);
             m_Localized.Add((m_Title, "title"));
-            m_Hint = Text("Hint", m_PanelFull, new Vector2(470f, 54f), new Vector2(0f, 6f), 18.5f, FontStyles.Normal, TextAlignmentOptions.Center, kSubtle);
+            m_Hint = Text("Hint", m_PanelFull, new Vector2(510f, 54f), new Vector2(0f, 6f), 18.5f, FontStyles.Normal, TextAlignmentOptions.Center, kSubtle);
 
             // While moving the jar: drop it here (+ height buttons when no surface is detected).
             m_RowPlacing = Rect("RowPlacing", m_PanelFull, new Vector2(480f, 56f), new Vector2(0f, -66f)).gameObject;
@@ -524,15 +555,16 @@ namespace RadiationLab
 
             // Normal use: move, radiation types, information.
             m_RowPlacedA = Rect("RowPlaced", m_PanelFull, new Vector2(480f, 56f), new Vector2(0f, -66f)).gameObject;
-            Button("Move", m_RowPlacedA.transform, new Vector2(116f, 52f), new Vector2(-176f, 0f), "btn.move", () => app.Reposition(), new Color(0.10f, 0.42f, 0.40f, 0.95f));
-            m_Alpha = Button("Alpha", m_RowPlacedA.transform, new Vector2(68f, 52f), new Vector2(-76f, 0f), null, () => app.ToggleRadiation(RadiationKind.Alpha), kButton);
+            Button("Move", m_RowPlacedA.transform, new Vector2(100f, 52f), new Vector2(-210f, 0f), "btn.move", () => app.Reposition(), new Color(0.10f, 0.42f, 0.40f, 0.95f));
+            m_Alpha = Button("Alpha", m_RowPlacedA.transform, new Vector2(60f, 52f), new Vector2(-124f, 0f), null, () => app.ToggleRadiation(RadiationKind.Alpha), kButton);
             m_Alpha.GetComponentInChildren<TMP_Text>().text = "α";
-            m_Beta = Button("Beta", m_RowPlacedA.transform, new Vector2(68f, 52f), new Vector2(-2f, 0f), null, () => app.ToggleRadiation(RadiationKind.Beta), kButton);
+            m_Beta = Button("Beta", m_RowPlacedA.transform, new Vector2(60f, 52f), new Vector2(-58f, 0f), null, () => app.ToggleRadiation(RadiationKind.Beta), kButton);
             m_Beta.GetComponentInChildren<TMP_Text>().text = "β";
-            m_Gamma = Button("Gamma", m_RowPlacedA.transform, new Vector2(68f, 52f), new Vector2(72f, 0f), null, () => app.ToggleRadiation(RadiationKind.Gamma), kButton);
+            m_Gamma = Button("Gamma", m_RowPlacedA.transform, new Vector2(60f, 52f), new Vector2(8f, 0f), null, () => app.ToggleRadiation(RadiationKind.Gamma), kButton);
             m_Gamma.GetComponentInChildren<TMP_Text>().text = "γ";
             foreach (var b in new[] { m_Alpha, m_Beta, m_Gamma }) b.GetComponentInChildren<TMP_Text>().fontSizeMax = 30f;
-            Button("Info", m_RowPlacedA.transform, new Vector2(116f, 52f), new Vector2(174f, 0f), "btn.info", ToggleInfo, kButton);
+            m_ComptonButton = Button("Compton", m_RowPlacedA.transform, new Vector2(110f, 52f), new Vector2(99f, 0f), "btn.compton", () => app.ToggleCompton(), kButton);
+            Button("Info", m_RowPlacedA.transform, new Vector2(100f, 52f), new Vector2(210f, 0f), "btn.info", ToggleInfo, kButton);
 
             // Minimized pill
             m_PanelMini = Rect("Mini", m_Panel, new Vector2(330f, 52f), new Vector2(0f, -70f));

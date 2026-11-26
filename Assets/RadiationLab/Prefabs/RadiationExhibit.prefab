@@ -203,8 +203,78 @@ Transform:
   - {fileID: 7459106376978142301}
   - {fileID: 9165998497115952638}
   - {fileID: 668277845416605491}
+  - {fileID: 822494985706145103}
   m_Father: {fileID: 7598313596804605009}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1869667411068362759
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 822494985706145103}
+  - component: {fileID: 7409119508446655669}
+  m_Layer: 0
+  m_Name: ComptonDemo
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &822494985706145103
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1869667411068362759}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1041885936411657386}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &7409119508446655669
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1869667411068362759}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e33aed854956d95459d780b68c277a3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  jar:
+    outerRadius: 0.075
+    wallThickness: 0.003
+    baseThickness: 0.01
+    baseBevel: 0.006
+    innerFillet: 0.004
+    bodyHeight: 0.16
+    neckRadius: 0.064
+    neckHeight: 0.016
+    lidRadius: 0.069
+    lidTopThickness: 0.005
+    standRadius: 0.026
+    standHeight: 0.034
+    specimenSize: {x: 0.068, y: 0.05, z: 0.056}
+  specimen: {fileID: 264035655527264780}
+  emitter: {fileID: 4620630171107100116}
+  sphereMesh: {fileID: 4300000, guid: 789da22546a8ab744a2da5d225a48608, type: 2}
+  lineMaterial: {fileID: 2100000, guid: 7363f57c8eea7b54c927f42e5468ebea, type: 2}
+  headMaterial: {fileID: 2100000, guid: 1735304711a8e744f8b5e6444e7a06e0, type: 2}
+  photonSpeed: 0.035
+  scatteredLength: 0.16
+  holdSeconds: 2.2
+  pauseSeconds: 1.3
+  minAngleDeg: 25
+  backgroundDuringDemo: 0.6
 --- !u!1 &2431921077343778318
 GameObject:
   m_ObjectHideFlags: 0

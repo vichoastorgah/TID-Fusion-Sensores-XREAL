@@ -105,10 +105,55 @@ namespace RadiationLab.Tests
             ui.ToggleDiagnostics();
             yield return null;
 
+            // Compton demonstration via the panel button (tap), repeats, keeps background radiation and the exhibit pose.
+            Button comptonButton = null;
+            foreach (var b in ui.GetComponentsInChildren<Button>(true)) if (b.name == "Compton") comptonButton = b;
+            Assert.IsNotNull(comptonButton, "Compton button");
+            Vector3 beforeCompton = app.Exhibit.transform.position;
+            float scaleBefore = app.Exhibit.DisplayScale;
+            cam.transform.LookAt(comptonButton.transform.position);
+            yield return null;
+            yield return null;
+            Assert.AreEqual(comptonButton, ui.HoveredButton, "Pointer hovers the Compton button");
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.IsNotNull(app.Compton, "ComptonDemo");
+            Assert.IsTrue(app.Compton.Active, "Tap should activate the Compton demonstration");
+            yield return new WaitForSeconds(12f);
+            Assert.GreaterOrEqual(app.Compton.EventCount, 2, "The Compton event repeats");
+            var cev = app.Compton.Current;
+            Assert.Less(cev.E1, cev.E0, "Scattered photon has less energy");
+            Assert.AreEqual(cev.E0, cev.E1 + cev.Te, 0.01f, "Energy conserved");
+            Assert.Greater(Vector3.Angle(cev.d0, cev.d1), 20f, "Scattered photon changes direction");
+            var em = app.Exhibit.Emitter;
+            Assert.Greater(em.GetIntensity(RadiationKind.Gamma), 0.3f, "Background radiation stays on during the demo");
+            Assert.Less(Vector3.Distance(beforeCompton, app.Exhibit.transform.position), 1e-5f, "Compton demo must not move the jar");
+            Assert.AreEqual(scaleBefore, app.Exhibit.DisplayScale, "Compton demo must not change the scale");
+            // Double press within the refractory period counts once (pointing at empty space: no side effects).
+            cam.transform.rotation = Quaternion.LookRotation(Vector3.up + Vector3.forward * 0.01f);
+            yield return null;
+            int clicks = XrInput.AcceptedClicks;
+            XrInput.ForcePress();
+            yield return null;
+            XrInput.ForcePress();
+            yield return null;
+            Assert.AreEqual(clicks + 1, XrInput.AcceptedClicks, "Two presses within 0.3 s give one click");
+            yield return new WaitForSeconds(0.4f);
+            cam.transform.LookAt(comptonButton.transform.position);
+            yield return null;
+            yield return null;
+            XrInput.ForcePress();
+            yield return null;
+            yield return null;
+            Assert.IsFalse(app.Compton.Active, "Second tap turns the demonstration off");
+            Assert.AreEqual(1f, em.BackgroundFactor, 1e-4f, "Background radiation restored");
+
             // Pointer: "Mover" via tap -> placing; then tap on a (manual) surface -> placed there.
             Button moveButton = null;
             foreach (var b in ui.GetComponentsInChildren<Button>(true)) if (b.name == "Move") moveButton = b;
             Assert.IsNotNull(moveButton, "Move button");
+            yield return new WaitForSeconds(0.5f); // human-like gap between taps (0.3 s anti-double-click window)
             cam.transform.LookAt(moveButton.transform.position);
             yield return null;
             yield return null;
@@ -130,6 +175,7 @@ namespace RadiationLab.Tests
             Assert.IsFalse(app.Exhibit.transform.IsChildOf(cam.transform), "Still not attached to the camera");
 
             // Point at the jar itself and tap -> picked up again (direct manipulation).
+            yield return new WaitForSeconds(0.5f);
             cam.transform.LookAt(app.Exhibit.JarCenterWorld);
             yield return null;
             yield return null;

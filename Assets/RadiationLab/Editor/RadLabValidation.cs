@@ -107,6 +107,33 @@ namespace RadiationLab.EditorTools
             Render("06_below", c + new Vector3(0.10f, -0.55f, 0.32f), c);
             Render("07_closeup", c + new Vector3(0.10f, 0.08f, 0.40f), c, 40f);
             Render("08_wide_floor", c + new Vector3(0.6f, 0.45f, 2.3f), c + Vector3.down * 0.3f, 55f);
+            // ---------------------------------------------------------- Compton demonstration
+            var ce = ComptonDemo.Scatter(609.3f, Vector3.forward, 90f * Mathf.Deg2Rad, 0f);
+            Check(Mathf.Abs(ce.E1 - 277.9f) < 0.5f, $"Compton: 609.3 keV at 90° gives E' = {ce.E1:0.0} keV (expected 277.9)");
+            float worst = 0f;
+            for (int i = 0; i < 200; i++)
+            {
+                float th = Mathf.Lerp(5f, 180f, i / 199f) * Mathf.Deg2Rad;
+                var e = ComptonDemo.Scatter(1120.3f, new Vector3(0.3f, 0.2f, 0.9f), th, i * 0.37f);
+                float pe = (e.E0 * e.d0 - e.E1 * e.d1).magnitude;                 // keV/c
+                float expected = Mathf.Sqrt(e.Te * e.Te + 2f * e.Te * 511f);      // relativistic electron momentum
+                worst = Mathf.Max(worst, Mathf.Abs(pe - expected) / Mathf.Max(expected, 1e-3f));
+                if (Mathf.Abs(e.E0 - e.E1 - e.Te) > 1e-3f) worst = 1f;
+            }
+            Check(worst < 0.002f, $"Compton: energy and relativistic momentum conserved for all angles (max rel. error {worst:0.00000})");
+            var compton = go.GetComponentInChildren<ComptonDemo>(true);
+            Check(compton != null, "ComptonDemo present inside the jar");
+            if (compton != null)
+            {
+                compton.EditorPreview(1.6f);
+                var ev = compton.Current;
+                report.AppendLine($"INFO  Compton preview: E0={ev.E0:0.0} keV θ={ev.thetaDeg:0}° E'={ev.E1:0.0} keV Te={ev.Te:0.0} keV electron {ev.electronAngleDeg:0}° β={ev.beta:0.00}");
+                Vector3 pw = compton.transform.TransformPoint(ev.P);
+                Vector3 side = Vector3.Cross(compton.transform.TransformDirection(ev.d0), Vector3.up).normalized;
+                Render("12_compton", pw + side * 0.45f + Vector3.up * 0.12f, pw, 42f);
+                Render("13_compton_other_side", pw - side * 0.45f + Vector3.up * 0.05f, pw, 42f);
+            }
+
             ex.EditorPreview(SurfaceKind.Table, 0);
             Render("09_table_1to1", ex.JarCenterWorld + new Vector3(0.05f, 0.18f, 0.42f), ex.JarCenterWorld, 45f);
             report.AppendLine("INFO  renders written to " + Path.GetFullPath(OutDir));

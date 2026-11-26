@@ -108,8 +108,11 @@ namespace RadiationLab
                     Destroy(mf.sharedMesh);
         }
 
+        /// <summary>Extra multiplier for the background field (e.g. 0.6 while the Compton demonstration runs).</summary>
+        public float BackgroundFactor { get; set; } = 1f;
+
         /// <summary>Current rendered intensity of a radiation type (0..1), for diagnostics.</summary>
-        public float GetIntensity(RadiationKind kind) => m_Current[(int)kind] * m_Master;
+        public float GetIntensity(RadiationKind kind) => m_Current[(int)kind] * m_Master * BackgroundFactor;
         public Renderer GetRenderer(RadiationKind kind) => m_Renderers != null ? m_Renderers[(int)kind] : null;
 
         public void SetKindEnabled(RadiationKind kind, bool on) => m_Target[(int)kind] = on ? 1f : 0f;
@@ -133,7 +136,7 @@ namespace RadiationLab
                 m_Current[i] = Mathf.Lerp(m_Current[i], m_Target[i], k);
                 var r = m_Renderers[i];
                 if (r == null) continue;
-                float v = m_Current[i] * m_Master;
+                float v = m_Current[i] * m_Master * BackgroundFactor;
                 r.enabled = v > 0.004f;
                 r.GetPropertyBlock(m_Block);
                 m_Block.SetFloat(k_TypeIntensity, v);

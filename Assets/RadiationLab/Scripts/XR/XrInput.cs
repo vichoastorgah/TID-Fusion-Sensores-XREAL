@@ -1,35 +1,90 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.Utilities;
 using UnityEngine.XR.Interaction.Toolkit;
 using Unity.XR.XREAL;
 
 namespace RadiationLab
 {
     /// <summary>
-    /// Robust "tap / select" detection for XREAL.
+    /// "Click" detection for XREAL Beam Pro + glasses.
     ///
-    /// The XR Interaction Toolkit starter actions bind by usage (e.g. &lt;XRController&gt;{RightHand}/{TriggerButton}),
-    /// but the XREAL controller layout (Unity.XR.XREAL.XREALController) declares its controls without
-    /// usages, so those bindings may never fire. Here the XREAL controller device is read directly
-    /// (a tap on the phone / Beam Pro touchpad = TriggerButton, the same control XREAL's own
-    /// "XREAL Actions" asset uses), in addition to the XRI controller states and editor keys.
+    /// Sources accepted as a click (press edge only):
+    ///  1. Beam Pro virtual controller touchpad tap -> XREALController.TriggerButton
+    ///     (the XRI starter actions bind by usage and do not match the XREAL layout, so it is read directly);
+    ///  2. any physical button Android forwards to Unity (keyboard-type keys, gamepad buttons) — this covers
+    ///     the Beam Pro's physical button(s) if the system delivers them to the app; Back/Escape is excluded;
+    ///  3. XRI controller select/activate/UI press (if those bindings ever resolve);
+    ///  4. Editor: Space / left mouse.
+    /// The Beam Pro touchscreen itself is excluded (its virtual buttons Home/App are not clicks).
+    /// A 0.3 s refractory period turns simultaneous or bouncing presses into a single click.
+    /// The last button seen is exposed for the diagnostics panel / logcat.
     /// </summary>
     public static class XrInput
     {
+        const float k_Refractory = 0.3f;
+
         static int s_Frame = -1;
         static bool s_Pressed;
         static bool s_Forced;
+        static bool s_PhysicalPending;
+        static float s_LastAccepted = -10f;
+        static bool s_Hooked;
+
+        /// <summary>Path of the last button press seen from any device (diagnostics).</summary>
+        public static string LastButtonPath { get; private set; } = "-";
+        public static float LastButtonTime { get; private set; } = -1f;
+        /// <summary>Number of accepted clicks (diagnostics / tests).</summary>
+        public static int AcceptedClicks { get; private set; }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        static void Hook()
+        {
+            if (s_Hooked) return;
+            s_Hooked = true;
+            InputSystem.onAnyButtonPress.Call(OnAnyButton);
+        }
+
+        static void OnAnyButton(InputControl control)
+        {
+            if (control == null || control.device == null) return;
+            LastButtonPath = control.path;
+            LastButtonTime = Time.unscaledTime;
+            Debug.Log($"[RadLab][Input] button {control.path} ({control.device.layout})");
+            if (IsPhysicalConfirm(control)) s_PhysicalPending = true;
+        }
+
+        static bool IsPhysicalConfirm(InputControl control)
+        {
+            var device = control.device;
+            if (device is Touchscreen || device is Pointer) return false;          // Beam Pro screen / mouse
+            if (device is XREALController) return false;                           // handled via TriggerButton below
+            if (device is Keyboard)
+                return !(control == Keyboard.current?.escapeKey || control.name == "escape"); // Android Back
+            return true;                                                            // gamepad / joystick / other buttons
+        }
+
+        /// <summary>A physical button reported by the Android key bridge (e.g. the Beam Pro's red side button).</summary>
+        public static void NotifyPhysicalPress(string source)
+        {
+            LastButtonPath = source;
+            LastButtonTime = Time.unscaledTime;
+            s_PhysicalPending = true;
+        }
 
         /// <summary>Simulates one press on the next query (automated tests).</summary>
         public static void ForcePress() => s_Forced = true;
 
-        /// <summary>True on the frame the user taps / clicks (cached per frame, safe to call from several scripts).</summary>
+        /// <summary>True on the frame a click is accepted (cached per frame, safe to call from several scripts).</summary>
         public static bool PressedThisFrame(ActionBasedController controller)
         {
             if (Time.frameCount == s_Frame) return s_Pressed;
             s_Frame = Time.frameCount;
-            bool pressed = s_Forced;
+            Hook();
+
+            bool pressed = s_Forced | s_PhysicalPending;
             s_Forced = false;
+            s_PhysicalPending = false;
 
             if (controller != null && controller.isActiveAndEnabled)
             {
@@ -48,6 +103,13 @@ namespace RadiationLab
             if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame) pressed = true;
             if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) pressed = true;
 #endif
+            // Debounce: one physical press = one click, even if several sources report it.
+            if (pressed && Time.unscaledTime - s_LastAccepted < k_Refractory) pressed = false;
+            if (pressed)
+            {
+                s_LastAccepted = Time.unscaledTime;
+                AcceptedClicks++;
+            }
             s_Pressed = pressed;
             return pressed;
         }

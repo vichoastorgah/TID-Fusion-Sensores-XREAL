@@ -174,7 +174,7 @@ namespace RadiationLab
             var rot = Quaternion.LookRotation(-fwd, Vector3.up); // label faces the user
             PlaceAt(new Pose(pos, rot), SurfaceKind.Floor, silent: true);
             m_SnapUntil = Time.time + floorSnapWindow;
-            ui?.ShowToast("toast.ready");
+            ui?.ShowToast("toast.ready", 9f);
         }
 
         // ------------------------------------------------------------------ public actions
@@ -241,6 +241,20 @@ namespace RadiationLab
         {
             var e = exhibit.Emitter;
             if (e != null) e.SetKindEnabled(kind, !e.IsKindEnabled(kind));
+            StateChanged?.Invoke();
+        }
+
+        ComptonDemo m_Compton;
+
+        /// <summary>Compton scattering demonstration inside the jar (null if missing).</summary>
+        public ComptonDemo Compton => m_Compton != null ? m_Compton : (m_Compton = exhibit != null ? exhibit.GetComponentInChildren<ComptonDemo>(true) : null);
+
+        public void ToggleCompton()
+        {
+            var c = Compton;
+            if (c == null) return;
+            c.SetActive(!c.Active);
+            ui?.ShowToast(c.Active ? "toast.compton.on" : "toast.compton.off", 4f);
             StateChanged?.Invoke();
         }
 
