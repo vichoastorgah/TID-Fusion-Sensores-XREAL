@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Informe Final TID</title>
+<style>
+  @page {
+    size: A4;
+    margin: 19mm 19mm 18mm 19mm;
+    @bottom-left { content: "TID · Informe Final"; font-family: "Segoe UI", sans-serif; font-size: 7.5pt; color: #9b9a97; }
+    @bottom-right { content: counter(page); font-family: "Segoe UI", sans-serif; font-size: 7.5pt; color: #9b9a97; }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    margin: 0; background: #fff; color: #37352f;
+    font-family: "Segoe UI", -apple-system, "Helvetica Neue", Arial, sans-serif;
+    font-size: 10.2pt; line-height: 1.45;
+  }
+  h1 {
+    font-size: 16.5pt; font-weight: 600; color: #191919; line-height: 1.25;
+    margin: 16pt 0 6pt; padding: 2pt 6pt; background: #e7f3f8; border-radius: 3px;
+    break-after: avoid;
+  }
+  h2 { font-size: 12pt; font-weight: 600; color: #191919; margin: 10pt 0 3pt; break-after: avoid; }
+  p { margin: 0 0 6pt 0; orphans: 3; widows: 3; }
+  ul, ol { margin: 0 0 6pt 0; padding-left: 17pt; }
+  li { margin-bottom: 2.5pt; }
+  b, strong { font-weight: 600; color: #191919; }
+  sub, sup { line-height: 0; font-size: 75%; }
+  code {
+    font-family: Consolas, "SFMono-Regular", monospace; font-size: 85%;
+    color: #eb5757; background: rgba(135,131,120,.15); border-radius: 3px; padding: .05em .3em;
+  }
+
+  /* Title block (Notion page header) */
+  .icon { width: 34px; height: 40px; margin: 2pt 0 8pt; }
+  .kicker { font-size: 9pt; color: #787774; letter-spacing: .02em; }
+  .title { font-size: 21pt; font-weight: 700; color: #191919; line-height: 1.2; margin: 3pt 0 10pt; }
+  table.props { border-collapse: collapse; margin: 0 0 12pt; font-size: 9.5pt; width: auto; }
+  table.props td { border: 1px solid #e9e9e7; padding: 3.5pt 8pt; vertical-align: top; }
+  table.props td:first-child { color: #787774; white-space: nowrap; }
+  .ph { background: #fbf3db; padding: 0 3pt; border-radius: 2px; }
+  .abstract { background: #f1f1ef; border-radius: 4px; padding: 8pt 11pt; margin: 4pt 0 6pt; }
+  .abstract p:last-child { margin: 0; }
+  .label { font-weight: 600; color: #191919; }
+
+  /* Tables */
+  table.t { border-collapse: collapse; width: 100%; font-size: 8.7pt; line-height: 1.35; margin: 3pt 0 4pt; break-inside: avoid; }
+  table.t th { border: 1px solid #e9e9e7; padding: 4pt 6pt; text-align: left; font-weight: 500; color: #787774; background: #fff; vertical-align: bottom; }
+  table.t td { border: 1px solid #e9e9e7; padding: 3.5pt 6pt; vertical-align: top; }
+  table.t tr { break-inside: avoid; }
+  .cap { font-size: 8.7pt; color: #787774; margin: 8pt 0 2pt; break-after: avoid; }
+  .cap b { color: #37352f; }
+  .tag { display: inline-block; padding: 0 5pt; border-radius: 3px; font-size: 8.2pt; white-space: nowrap; }
+  .ok { background: #dbeddb; color: #1c3829; }
+  .part { background: #fadec9; color: #49290e; }
+  .pend { background: #ffe2dd; color: #5d1715; }
+
+  /* Equations */
+  .eq { display: flex; align-items: center; justify-content: center; position: relative; margin: 5pt 0 7pt; font-family: "Cambria Math", Cambria, serif; font-size: 11pt; break-inside: avoid; }
+  .eq .n { position: absolute; right: 0; font-family: "Segoe UI", sans-serif; font-size: 9pt; color: #787774; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; margin: 0 3pt; vertical-align: middle; }
+  .frac > span:first-child { border-bottom: 1px solid #37352f; padding: 0 3pt 1pt; }
+  .frac > span:last-child { padding: 1pt 3pt 0; }
+  .m { font-family: "Cambria Math", Cambria, serif; }
+
+  /* Figures */
+  figure { margin: 7pt 0 9pt; break-inside: avoid; }
+  figure svg, figure img { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+  figcaption { font-size: 8.5pt; color: #787774; margin-top: 4pt; line-height: 1.35; }
+  figcaption b { color: #37352f; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5pt; }
+  .row3 img { width: 100%; border-radius: 3px; }
+  .callout { background: #f1f1ef; border-radius: 4px; padding: 7pt 11pt; margin: 4pt 0 7pt; break-inside: avoid; }
+  .refs p { font-size: 8.6pt; line-height: 1.35; padding-left: 16pt; text-indent: -16pt; margin-bottom: 3pt; }
+</style>
+</head>
+<body>
+
+<!-- ============================== ENCABEZADO ============================== -->
+<svg class="icon" viewBox="0 0 34 40" xmlns="http://www.w3.org/2000/svg"><path d="M2 2 H22 L32 12 V38 H2 Z" fill="#337ea9"/><path d="M22 2 V12 H32" fill="#a9cbe0"/></svg>
+<div class="kicker">Universidad Adolfo Ibáñez · Facultad de Ingeniería y Ciencias · Taller de Investigación Dirigida · Informe Final</div>
+<div class="title">Visualización en realidad mixta de fuentes radiactivas y de la dispersión Compton como capa de interacción para la fusión de sensores</div>
+
+<table class="props">
+  <tr><td>Tema del TID</td><td>Fusión de sensores: cámara Compton simulada y cámara óptica convencional para localización e identificación de fuentes</td></tr>
+  <tr><td>Estudiante</td><td>Vicente Astorga Hernández · Ingeniería Civil Informática e Industrial</td></tr>
+  <tr><td>Profesor guía</td><td>Cristian Fuentes Rojas</td></tr>
+  <tr><td>Profesor co-guía</td><td>Andrés Peters Rivas</td></tr>
+  <tr><td>Período y entrega</td><td>Segundo semestre 2026 · 2 de diciembre de 2026</td></tr>
+</table>
+
+<div class="abstract">
+<p><span class="label">Resumen.</span> El presente informe expone el trabajo realizado por el estudiante en el Taller de Investigación Dirigida «Fusión de sensores: cámara Compton simulada y cámara óptica convencional para localización e identificación de fuentes». La primera etapa consistió en un estudio teórico de la arquitectura de un sistema de fusión: cámara RealSense D435i, NVIDIA Jetson Orin, Isaac Sim, ROS&nbsp;2 y lentes XREAL. El acceso práctico se limitó a los lentes XREAL One Pro y al anfitrión XREAL Beam Pro, por lo que la etapa experimental se concentró en la capa final de esa arquitectura: la presentación de la información radiológica anclada al espacio físico, con Unity como herramienta central para simular la física y construir la visualización. Mediante prototipos sucesivos se desarrolló una reconstrucción Compton por retroproyección en realidad aumentada y, finalmente, <i>Radiation Lab</i>. Esta aplicación muestra un espécimen de uraninita con 620 trayectorias de radiación α, β y γ basadas en modelos físicos e incluye una demostración de dispersión Compton con cinemática relativista exacta. La prueba en el dispositivo mostró que el contenido permanece anclado al mundo con seguimiento de seis grados de libertad (6DoF) sin hardware adicional, lo que refutó el supuesto inicial. La validación automatizada (31 verificaciones) confirmó la conservación de energía y momento con un error relativo máximo de 10<sup>−5</sup>. La fusión con datos ópticos reales queda como trabajo futuro. El informe pone especial énfasis en los aprendizajes obtenidos y en su proyección profesional.</p>
+</div>
+<p style="font-size:8.8pt;color:#787774"><b style="color:#37352f">Palabras clave:</b> cámara Compton, fusión de sensores, realidad mixta, XREAL, Unity, 6DoF, radiación ionizante.</p>
+
+<!-- ============================== 1 ============================== -->
+<h1>1. Introducción</h1>
+<h2>1.1 Contexto y motivación</h2>
+<p>La localización de fuentes radiactivas es relevante en seguridad nuclear, desmantelamiento de instalaciones y medicina nuclear. Dado que la radiación gamma es invisible, se emplean <b>cámaras Compton</b>, que restringen la dirección de llegada de cada fotón a la superficie de un cono (Todd et&nbsp;al., 1974). Su imagen, sin embargo, tiene baja resolución y carece de contexto espacial. Por eso conviene fusionarla con una cámara óptica o de profundidad (Hall y Llinas, 1997), como se hizo con robots en los edificios de reactores de Fukushima Daiichi (Sato et&nbsp;al., 2019). Aun así, el resultado debe llegar a una persona que toma decisiones, y la <b>realidad mixta</b> permite presentarlo directamente sobre el espacio físico (Milgram y Kishino, 1994; Azuma, 1997).</p>
+<p>El estudiante postuló a este TID con el propósito de experimentar de primera fuente la investigación formal. Buscaba abordar un tema que inicialmente no dominaba y aplicar su formación en informática a un problema real que integra física, sensores, computación gráfica e interacción humano-computador.</p>
+
+<h2>1.2 Pregunta de investigación e hipótesis</h2>
+<div class="callout">¿Cómo se puede presentar la información de una cámara Compton, y la física que la sustenta, anclada al espacio físico del usuario con hardware de realidad mixta comercial, de modo que sirva como capa de interacción de un sistema de fusión de sensores?</div>
+<p>De esta pregunta se derivan tres subpreguntas:</p>
+<ul>
+  <li><b>P1:</b> qué componentes requiere un sistema completo de fusión Compton–óptica.</li>
+  <li><b>P2:</b> si el conjunto XREAL One Pro + Beam Pro permite anclar contenido con 6DoF sin cámaras adicionales.</li>
+  <li><b>P3:</b> si es posible representar en tiempo real, en un dispositivo móvil, la radiación y el proceso Compton con una fidelidad física verificable.</li>
+</ul>
+<p>A partir del estudio teórico se plantearon dos hipótesis. <b>H1:</b> el 6DoF requeriría hardware de percepción adicional (el accesorio XREAL Eye o la D435i). <b>H2:</b> una visualización con base física puede ejecutarse en tiempo real si el cálculo se realiza una sola vez y la animación se delega a la GPU.</p>
+
+<h2>1.3 Objetivos</h2>
+<p><b>Objetivo general (propuesta).</b> Implementar y validar un flujo de simulación que fusione datos de una cámara Compton simulada y de una cámara óptica convencional, abordando el registro espacial, la calibración y la fusión de imágenes para mejorar la localización e identificación de fuentes. Los objetivos específicos propuestos fueron cinco: (1) generar datos sintéticos de ambas modalidades; (2) implementar el registro espacial y la calibración entre cámaras; (3) desarrollar algoritmos de fusión multimodal; (4) evaluarlos y compararlos; y (5) documentar el flujo como experiencia reproducible. Debido a la restricción de hardware descrita en el capítulo 3, el trabajo práctico se reorientó hacia cuatro objetivos: (a) estudiar la arquitectura de fusión; (b) simular y reconstruir una fuente Compton en realidad aumentada; (c) construir una aplicación de realidad mixta anclada al mundo; y (d) verificarla de forma automatizada y en el dispositivo.</p>
+
+<!-- ============================== 2 ============================== -->
+<h1>2. Marco teórico</h1>
+<h2>2.1 Radiación ionizante y efecto Compton</h2>
+<p>Un mineral de uranio como la uraninita (UO<sub>2</sub>), en equilibrio con la serie del U-238, emite tres tipos de radiación (Knoll, 2010):</p>
+<ul>
+  <li><b>Alfa:</b> partículas de 4 a 8&nbsp;MeV cuyo alcance en aire sigue la regla de Geiger, <span class="m">R[cm] ≈ 0,318·E<sup>3/2</sup></span> (Evans, 1955), y es de solo 2,7–6,8&nbsp;cm.</li>
+  <li><b>Beta:</b> electrones de espectro continuo cuyo alcance se estima con la relación de Katz y Penfold (1952), <span class="m">R[g/cm²] = 0,412·E<sup>1,265−0,0954 ln E</sup></span>. Unos milímetros de vidrio detienen casi todos.</li>
+  <li><b>Gamma:</b> fotones que atraviesan el vidrio casi sin atenuación y cuya intensidad decae con el cuadrado de la distancia.</li>
+</ul>
+<p>En la dispersión Compton (Compton, 1923), un fotón de energía <span class="m">E</span> se desvía en un ángulo <span class="m">θ</span> y cede energía a un electrón:</p>
+<div class="eq"><span>E′ = </span><span class="frac"><span>E</span><span>1 + (E / m<sub>e</sub>c²)(1 − cos θ)</span></span><span>,&nbsp;&nbsp;&nbsp; T<sub>e</sub> = E − E′</span><span class="n">(1)</span></div>
+<p>La distribución angular de la dispersión sigue la sección eficaz de Klein y Nishina (1929). Una cámara Compton (figura 1) registra la dispersión del fotón en un primer detector, con energía <span class="m">E<sub>1</sub></span> en el punto <span class="m">P<sub>1</sub></span>, y su absorción en un segundo, con energía <span class="m">E<sub>2</sub></span> en <span class="m">P<sub>2</sub></span>. Con estas energías se reconstruye el ángulo:</p>
+<div class="eq"><span>cos θ = 1 − m<sub>e</sub>c² ( </span><span class="frac"><span>1</span><span>E<sub>2</sub></span></span><span> − </span><span class="frac"><span>1</span><span>E<sub>1</sub> + E<sub>2</sub></span></span><span> )</span><span class="n">(2)</span></div>
+<p>La fuente se encuentra sobre un cono con vértice en <span class="m">P<sub>1</sub></span> y eje <span class="m">P<sub>2</sub>→P<sub>1</sub></span>, y la intersección de muchos conos permite localizarla. El método más simple para estimarla es la retroproyección sobre una grilla de vóxeles. Métodos estadísticos como el MLEM en modo lista ofrecen mayor precisión (Wilderman et&nbsp;al., 1998).</p>
+
+<figure>
+<svg viewBox="0 0 680 350" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="12.5" style="width:74%">
+  <defs>
+    <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#37352f"/></marker>
+    <marker id="arp" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#c14c8a"/></marker>
+  </defs>
+  <path d="M360,215 L170.2,151.9 L317.1,19.7 Z" fill="#9065b0" fill-opacity="0.10"/>
+  <line x1="360" y1="215" x2="170.2" y2="151.9" stroke="#9065b0" stroke-width="1.6"/>
+  <line x1="360" y1="215" x2="317.1" y2="19.7" stroke="#9065b0" stroke-width="1.6"/>
+  <ellipse cx="243.7" cy="85.8" rx="98.8" ry="24" transform="rotate(-42 243.7 85.8)" fill="none" stroke="#9065b0" stroke-width="1.4"/>
+  <line x1="170.2" y1="151.9" x2="90" y2="125.2" stroke="#9065b0" stroke-width="1.2" stroke-dasharray="4 3"/>
+  <line x1="450" y1="315" x2="226" y2="66" stroke="#9b9a97" stroke-width="1" stroke-dasharray="6 4"/>
+  <text x="196" y="58" fill="#787774" font-size="11.5">eje del cono</text>
+  <path d="M318.2,168.6 A62,62 0 0,1 301.2,195.4" fill="none" stroke="#37352f" stroke-width="1.2"/>
+  <text x="289" y="177" font-style="italic" font-size="15">θ</text>
+  <polygon points="240,207 500,207 480,223 220,223" fill="#337ea9" fill-opacity="0.22" stroke="#337ea9" stroke-width="1.4"/>
+  <polygon points="300,305 580,305 560,325 280,325" fill="#d9730d" fill-opacity="0.20" stroke="#d9730d" stroke-width="1.4"/>
+  <text x="508" y="219" fill="#28648a" font-weight="600">Dispersor</text><text x="508" y="235" fill="#787774" font-size="11.5">deposita E₁ en P₁</text>
+  <text x="588" y="314" fill="#a3560a" font-weight="600">Absorbedor</text><text x="588" y="330" fill="#787774" font-size="11.5">deposita E₂ en P₂</text>
+  <line x1="98" y1="128" x2="352" y2="212.3" stroke="#37352f" stroke-width="2" marker-end="url(#ar)"/>
+  <text x="192" y="187">γ incidente, E₀ = E₁ + E₂</text>
+  <line x1="360" y1="215" x2="445" y2="309.5" stroke="#c14c8a" stroke-width="2" marker-end="url(#arp)"/>
+  <text x="412" y="266" fill="#c14c8a">γ′ dispersado</text>
+  <circle cx="360" cy="215" r="4.5" fill="#37352f"/><text x="364" y="203" font-weight="600">P₁</text>
+  <circle cx="450" cy="315" r="4.5" fill="#37352f"/><text x="426" y="342" font-weight="600">P₂</text>
+  <polygon points="90,108 94,120 107,120 97,128 101,141 90,133 79,141 83,128 73,120 86,120" fill="#dfab01" stroke="#9a7600" stroke-width="1"/>
+  <text x="22" y="97" font-weight="600">Fuente γ</text>
+  <text x="18" y="162" fill="#787774" font-size="11.5">(sobre la</text><text x="18" y="177" fill="#787774" font-size="11.5">superficie</text><text x="18" y="192" fill="#787774" font-size="11.5">del cono)</text>
+</svg>
+<figcaption><b>Figura 1.</b> Principio de una cámara Compton. Cada evento define un cono de posibles direcciones de origen, cuyo semiángulo se obtiene con la ecuación (2). Elaboración propia.</figcaption>
+</figure>
+
+<h2>2.2 Componentes de un sistema de fusión</h2>
+<p class="cap"><b>Tabla 1.</b> Componentes estudiados y su función en la arquitectura.</p>
+<table class="t">
+  <tr><th style="width:21%">Componente</th><th style="width:19%">Función</th><th>Conceptos clave estudiados</th></tr>
+  <tr><td>Intel RealSense D435i</td><td>Geometría y contexto óptico</td><td>Estereoscopía infrarroja activa, <span class="m">Z = f·b/d</span> (error proporcional a Z²), rango de 0,3–3&nbsp;m; obturador global IR (90&nbsp;FPS) frente a obturador rodante RGB (30&nbsp;FPS) (Keselman et&nbsp;al., 2017)</td></tr>
+  <tr><td>NVIDIA Jetson Orin 64&nbsp;GB</td><td>Cómputo embebido</td><td>SoC con memoria unificada (sin copias por PCIe); riesgos de saturación del bus USB y de <i>thermal throttling</i></td></tr>
+  <tr><td>ROS&nbsp;2</td><td>Comunicación y registro</td><td>DDS publicador/suscriptor, QoS <i>best effort</i>, sincronización con <code>message_filters</code>, árbol <code>TF2</code> para el registro espacial (Macenski et&nbsp;al., 2022)</td></tr>
+  <tr><td>NVIDIA Isaac Sim</td><td>Datos sintéticos</td><td>Formato USD, PhysX&nbsp;5 y trazado de rayos; verdad base para medir el error de localización</td></tr>
+  <tr><td>XREAL One Pro + Beam Pro</td><td>Realidad mixta</td><td>Óptica <i>see-through</i> micro-OLED (el negro se ve transparente); 3DoF frente a 6DoF y SLAM (Durrant-Whyte y Bailey, 2006)</td></tr>
+</table>
+<p style="margin-top:6pt">Con estos componentes, el estudiante definió una arquitectura de tres capas (figura 2). Una capa base de fusión se ejecuta en la Jetson con ROS&nbsp;2; una capa intermedia de visualización corre en Unity con el SDK de XREAL; y una capa física lleva la imagen a los lentes.</p>
+
+<figure>
+<svg viewBox="0 0 680 252" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, sans-serif" font-size="11" style="width:90%">
+  <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#787774"/></marker></defs>
+  <g font-weight="600" font-size="11.5" fill="#191919"><text x="14" y="14">Sensores</text><text x="232" y="14">Capa base · Jetson + ROS 2</text><text x="458" y="14">Capa intermedia · Unity + XREAL</text></g>
+  <rect x="14" y="24" width="190" height="52" rx="5" fill="#fff" stroke="#9b9a97" stroke-dasharray="5 4"/>
+  <text x="26" y="45" font-weight="600">Cámara Compton</text><text x="26" y="62" fill="#787774">eventos sintéticos (Isaac Sim / GATE)</text>
+  <rect x="14" y="86" width="190" height="52" rx="5" fill="#fff" stroke="#9b9a97" stroke-dasharray="5 4"/>
+  <text x="26" y="107" font-weight="600">RealSense D435i</text><text x="26" y="124" fill="#787774">RGB + profundidad · manos</text>
+  <rect x="232" y="24" width="200" height="164" rx="6" fill="#fff" stroke="#9b9a97" stroke-dasharray="5 4"/>
+  <g fill="#f1f1ef"><rect x="244" y="36" width="176" height="32" rx="4"/><rect x="244" y="74" width="176" height="32" rx="4"/><rect x="244" y="112" width="176" height="32" rx="4"/><rect x="244" y="150" width="176" height="32" rx="4"/></g>
+  <text x="254" y="56">Sincronización (timestamps)</text><text x="254" y="94">Registro espacial (TF2)</text><text x="254" y="132">Reconstrucción Compton</text><text x="254" y="170">Fusión multimodal</text>
+  <rect x="458" y="24" width="208" height="164" rx="6" fill="#edf3ec" stroke="#448361" stroke-width="1.6"/>
+  <g fill="#fff" stroke="#c6dcc8"><rect x="470" y="36" width="184" height="44" rx="4"/><rect x="470" y="86" width="184" height="44" rx="4"/><rect x="470" y="136" width="184" height="44" rx="4"/></g>
+  <text x="480" y="54" font-weight="600">Simulación física en Unity</text><text x="480" y="70" fill="#787774">eventos Compton · conos · α/β/γ</text>
+  <text x="480" y="104" font-weight="600">Anclaje al mundo</text><text x="480" y="120" fill="#787774">6DoF · planos · anclas</text>
+  <text x="480" y="154" font-weight="600">Interacción y diagnóstico</text><text x="480" y="170" fill="#787774">puntero · panel · ficha científica</text>
+  <line x1="204" y1="50" x2="230" y2="64" stroke="#787774" stroke-width="1.3" marker-end="url(#a2)"/>
+  <line x1="204" y1="112" x2="230" y2="100" stroke="#787774" stroke-width="1.3" marker-end="url(#a2)"/>
+  <line x1="432" y1="166" x2="456" y2="166" stroke="#787774" stroke-width="1.3" stroke-dasharray="4 3" marker-end="url(#a2)"/>
+  <rect x="300" y="206" width="366" height="38" rx="6" fill="#edf3ec" stroke="#448361" stroke-width="1.6"/>
+  <text x="314" y="223" font-weight="600">Capa física · XREAL One Pro + Beam Pro</text><text x="314" y="238" fill="#787774">USB-C (DisplayPort Alt Mode) · estéreo aditivo</text>
+  <line x1="562" y1="188" x2="562" y2="204" stroke="#787774" stroke-width="1.3" marker-end="url(#a2)"/>
+  <rect x="14" y="204" width="20" height="13" rx="3" fill="#edf3ec" stroke="#448361" stroke-width="1.6"/><text x="42" y="215">Implementado y probado en este TID</text>
+  <rect x="14" y="226" width="20" height="13" rx="3" fill="#fff" stroke="#9b9a97" stroke-dasharray="5 4"/><text x="42" y="237">Estudiado (sin acceso al hardware)</text>
+</svg>
+<figcaption><b>Figura 2.</b> Arquitectura de referencia del sistema de fusión. Como no hubo acceso a la Jetson, a la D435i ni a Isaac Sim, la simulación de eventos Compton se trasladó a Unity. Elaboración propia.</figcaption>
+</figure>
+
+<!-- ============================== 3 ============================== -->
+<h1>3. Metodología</h1>
+<p>Según la propuesta, la investigación fue de tipo aplicada y experimental con base teórica, con reuniones de avance periódicas con los profesores guía y co-guía. Se organizó en dos etapas. La primera fue un <b>estudio teórico</b> (agosto a octubre), documentado en una guía de estudio y en el informe de avance del 2 de octubre. La segunda fue un <b>desarrollo iterativo</b> en Unity (24 de octubre a 26 de noviembre), en el que cada prototipo respondía a una pregunta concreta y su resultado definía el siguiente.</p>
+<p><b>Restricción de hardware.</b> Durante el semestre, el estudiante solo tuvo acceso práctico a los lentes XREAL One Pro y al Beam Pro. La Jetson, la D435i, Isaac Sim y ROS&nbsp;2 se estudiaron en profundidad, pero no fue posible utilizarlos. Por ello, Unity se transformó en la herramienta central: en él se simuló la física que en la arquitectura original correspondía a Isaac Sim y se construyó la visualización completa.</p>
+<p><b>Herramientas.</b> Se usó Unity 6 en los primeros prototipos y Unity 2022.3 LTS en las versiones finales, por ser la versión compatible con todas las bibliotecas requeridas: XREAL XR Plugin 3.1.0, AR Foundation 5.1.6 y XR Interaction Toolkit. El código se escribió en C#, HLSL (<i>shaders</i>) y Java, para Android (IL2CPP, ARM64), con <code>adb</code> y <code>logcat</code> para la depuración. El proyecto se versionó con Git mediante versiones etiquetadas. La bitácora se llevó en Notion y se consultó la documentación oficial de XREAL, Unity, NVIDIA y ROS&nbsp;2.</p>
+<p><b>Verificación.</b> Dado que no era posible depurar directamente en los lentes, se definieron cuatro niveles: (i) validación estática de la escena y la física en el editor; (ii) una prueba automatizada que simula a un usuario rodeando el objeto en 360°; (iii) renders de validación desde múltiples puntos de vista; y (iv) pruebas en el dispositivo, apoyadas en un panel de diagnóstico integrado. El principio rector fue no declarar un componente como funcional sin evidencia.</p>
+<p><b>Uso de IA.</b> El estudiante empleó un asistente de programación basado en IA (Claude Code) exclusivamente como herramienta de apoyo. Con él implementó, demostró y perfeccionó ideas que ya había iniciado o concebido en bocetos a partir de su propio estudio, y lo usó también para diagnosticar errores y ordenar la documentación. Las ideas, la definición del problema, las pruebas en el dispositivo, la revisión de resultados y las decisiones de alcance fueron suyas.</p>
+
+<!-- ============================== 4 ============================== -->
+<h1>4. Desarrollo</h1>
+<p>El trabajo avanzó mediante prototipos sucesivos (tabla 2), cada uno de los cuales dejó un aprendizaje que definió el siguiente.</p>
+<p class="cap"><b>Tabla 2.</b> Etapas y versiones del trabajo.</p>
+<table class="t">
+  <tr><th style="width:12%">Período</th><th style="width:18%">Etapa</th><th style="width:31%">Pregunta que respondió</th><th>Resultado</th></tr>
+  <tr><td>ago – 6 sep</td><td>Fundamentos</td><td>¿Qué componentes requiere el sistema?</td><td>Guía de estudio: D435i, Jetson, Isaac Sim y ROS&nbsp;2</td></tr>
+  <tr><td>sep – 2 oct</td><td>XREAL, <i>stackup</i> y HCI</td><td>¿Cómo se presenta la información al usuario?</td><td>Arquitectura de tres capas; informe de avance</td></tr>
+  <tr><td>24–26 oct</td><td>Proyecto «TID»</td><td>¿Cómo se estructura una aplicación XR con XREAL?</td><td>SDK configurado en Unity 6 con simuladores</td></tr>
+  <tr><td>26–29 oct</td><td>«TID 1»</td><td>¿Cómo funciona la geometría Compton?</td><td>Demo de escritorio: fuente de Cs-137, detectores y cono</td></tr>
+  <tr><td>15–16 nov</td><td>«TID 1.2–1.4»</td><td>¿Es posible reconstruir una fuente en realidad aumentada?</td><td>Simulación con ruido y retroproyección en los lentes</td></tr>
+  <tr><td>16–26 nov</td><td>Radiation Lab 2.0</td><td>¿Queda el objeto anclado al mundo con 6DoF?</td><td>Frasco con 620 trayectorias α/β/γ; <b>probado en el dispositivo</b></td></tr>
+  <tr><td>26 nov</td><td>Radiation Lab 2.1</td><td>¿Se puede visualizar un evento Compton?</td><td>Cinemática exacta, Klein–Nishina y botón físico del Beam Pro</td></tr>
+</table>
+
+<h2>4.1 Reconstrucción Compton en realidad aumentada</h2>
+<p>Antes de usar los lentes, el estudiante implementó la física en un prototipo de escritorio, lo que le permitió comprender visualmente la geometría del cono. Luego la trasladó a XREAL (versiones 1.3 y 1.4). El sistema simula unos 4 eventos por segundo desde una fuente de 662&nbsp;keV y agrega ruido de detector (resolución en energía de 2&nbsp;% y ruido gaussiano en posición). Cada cono se reconstruye con la ecuación (2) a partir de las energías medidas, y se acumula una retroproyección sobre una grilla de 22³&nbsp;=&nbsp;10&nbsp;648 vóxeles con un núcleo gaussiano angular (σ&nbsp;=&nbsp;4°). El vóxel de mayor puntaje es la estimación de la fuente, que puede compararse con su posición real. Las pruebas revelaron tres problemas que motivaron un rediseño: botones sin respuesta, una escena demasiado lejana y grande, y una posible imagen duplicada.</p>
+
+<h2>4.2 Radiation Lab</h2>
+<p>El rediseño reemplazó la maqueta abstracta por un objeto físico creíble anclado al mundo: un frasco sellado con un espécimen de uraninita y su radiación visible, que puede rodearse e inspeccionarse desde cualquier ángulo. Sus principales decisiones de diseño fueron:</p>
+<ul>
+  <li><b>Anclaje al mundo:</b> el objeto vive en el espacio del mundo, nunca como hijo de la cámara, con un ancla espacial de XREAL opcional y protección ante saltos del ancla.</li>
+  <li><b>Colocación automática:</b> el frasco aparece a 1,3&nbsp;m del usuario sobre un pedestal y se asienta en el piso cuando este se detecta. Puede moverse apuntando sobre los planos detectados.</li>
+  <li><b>Radiación eficiente con base física:</b> 620 trayectorias (220&nbsp;α, 160&nbsp;β y 240&nbsp;γ) se calculan una vez con los modelos de la sección 2.1 y se animan en la GPU en solo 3 llamadas de dibujo (hipótesis H2).</li>
+  <li><b>Diagnóstico integrado:</b> un panel oculto muestra el modo de seguimiento, el desplazamiento máximo medido de la cabeza, el modo estéreo y los FPS.</li>
+  <li><b>Reproducibilidad:</b> un script genera la escena y el APK, y otro valida automáticamente la configuración.</li>
+</ul>
+<p>La versión 2.1 incorporó una demostración de dispersión Compton. Cada unos 9&nbsp;s se genera un evento con una línea gamma de la serie (609,3; 351,9; 1120,3 y 295,2&nbsp;keV). El ángulo se muestrea según Klein–Nishina, y la cinemática del fotón dispersado y del electrón de retroceso es exacta. También se agregó un puente en Java para utilizar el botón físico del Beam Pro, que no forma parte del SDK.</p>
+
+<h2>4.3 Problemas y soluciones</h2>
+<p class="cap"><b>Tabla 3.</b> Principales problemas, causas raíz y soluciones.</p>
+<table class="t">
+  <tr><th style="width:19%">Problema</th><th style="width:44%">Causa raíz identificada</th><th>Solución</th></tr>
+  <tr><td>Botones sin respuesta</td><td>El XR Interaction Toolkit asocia las acciones por «uso» del control, y el control de XREAL no declara usos.</td><td>Lectura directa del botón de XREAL y puntero propio</td></tr>
+  <tr><td>Radiación no visible</td><td>La aplicación iniciaba en modo de colocación con la radiación apagada, y la atenuaba al 20&nbsp;% ante un seguimiento «limitado».</td><td>Colocación automática con radiación activa; el 3DoF ya no se trata como pérdida</td></tr>
+  <tr><td>Escena lejana y grande</td><td>Maqueta a 2,5&nbsp;m y de unos 2&nbsp;m de ancho.</td><td>Objeto a escala real a 1,3&nbsp;m</td></tr>
+  <tr><td>Posible imagen duplicada</td><td>No reproducida; un cargador de visor simulado podía tomar el control si fallaba XREAL.</td><td>Cargador eliminado en Android y diagnóstico del modo estéreo</td></tr>
+  <tr><td>Incompatibilidad de bibliotecas</td><td>En Unity 6, ciertas bibliotecas (SDK de XREAL, AR Foundation, XR Interaction Toolkit) eran incompatibles entre sí.</td><td>Migración a Unity 2022.3 LTS, punto de compatibilidad común entre todas ellas</td></tr>
+</table>
+
+<!-- ============================== 5 ============================== -->
+<h1>5. Resultados</h1>
+<h2>5.1 Producto final</h2>
+<p>El resultado principal es <b>Radiation Lab v2.1</b>, con unas 5&nbsp;500 líneas propias en C#, HLSL y Java. Es una aplicación para XREAL One Pro + Beam Pro en la que el frasco aparece anclado al espacio real con su radiación activa (figura 3). El usuario puede rodearlo, observarlo desde abajo, moverlo a otra superficie, activar cada tipo de radiación, consultar una ficha científica y activar la demostración Compton.</p>
+<figure>
+<div class="row3">
+  <img src="figuras/01_front.png" alt="Vista frontal">
+  <img src="figuras/06_below.png" alt="Vista desde abajo">
+  <img src="figuras/12_compton.png" alt="Demostración Compton">
+</div>
+<figcaption><b>Figura 3.</b> Radiation Lab. Izquierda: vista frontal, con trayectorias α (naranjo, cortas), β (cian, absorbidas por el vidrio) y γ (violeta, atraviesan el vidrio). Centro: vista desde abajo, a través de la base transparente. Derecha: evento Compton de 609&nbsp;keV dispersado en θ&nbsp;=&nbsp;32°, con un fotón resultante de 514&nbsp;keV y un electrón de 96&nbsp;keV. El fondo negro corresponde a la zona transparente en los lentes.</figcaption>
+</figure>
+
+<h2>5.2 Validación</h2>
+<p>La validación estática concluyó con <b>31 verificaciones aprobadas y ninguna fallida</b>, que abarcan la estructura de la escena, la configuración de compilación, los <i>shaders</i>, la física y la cinemática Compton. La prueba automatizada de integración también se aprobó. En ella, el frasco se coloca frente al usuario y permanece fijo al rodearlo en 360° (variación menor a 10<sup>−5</sup>&nbsp;m); además, los botones responden y la demostración Compton conserva la energía. La tabla 4 resume la validación física.</p>
+<p class="cap"><b>Tabla 4.</b> Validación física de la simulación.</p>
+<table class="t">
+  <tr><th style="width:17%">Magnitud</th><th>Resultado obtenido</th><th style="width:28%">Criterio esperado</th></tr>
+  <tr><td>α (220)</td><td>El 100&nbsp;% se detiene dentro del frasco; radio máximo de 7,2&nbsp;cm (radio del frasco: 7,5&nbsp;cm)</td><td>Alcance de 2,7–6,8&nbsp;cm</td></tr>
+  <tr><td>β (160)</td><td>80&nbsp;% absorbidas por el vidrio, 19&nbsp;% detenidas en el aire y 0,6&nbsp;% lo atraviesan</td><td>Solo las más energéticas atraviesan</td></tr>
+  <tr><td>γ (240)</td><td>El 100&nbsp;% sale del frasco</td><td>Atenuación despreciable</td></tr>
+  <tr><td>Isotropía</td><td>Entre 65 y 84 trayectorias por octante (media de 77,5)</td><td>Emisión en 360°</td></tr>
+  <tr><td>Compton</td><td>E′(609,3&nbsp;keV; 90°) = 277,9&nbsp;keV</td><td>Valor analítico: 277,9&nbsp;keV</td></tr>
+  <tr><td>Conservación</td><td>Error relativo máximo de 10<sup>−5</sup> en 200 ángulos</td><td>Precisión numérica</td></tr>
+</table>
+
+<h2>5.3 Prueba en el dispositivo y cumplimiento de objetivos</h2>
+<p>El estudiante probó la versión 2.0 en el dispositivo. La prueba confirmó que el frasco y la radiación son visibles y que el seguimiento 6DoF funciona sin el accesorio XREAL Eye. La versión 2.1 (demostración Compton y botón físico) aún no se ha probado en el dispositivo, y no se realizaron mediciones cuantitativas de FPS ni de deriva. La tabla 5 evalúa el cumplimiento de los objetivos.</p>
+<p class="cap"><b>Tabla 5.</b> Cumplimiento de objetivos.</p>
+<table class="t">
+  <tr><th style="width:38%">Objetivo</th><th style="width:11%">Estado</th><th>Comentario</th></tr>
+  <tr><td>1. Datos sintéticos de ambas modalidades</td><td><span class="tag part">Parcial</span></td><td>Eventos Compton simulados en Unity; sin datos ópticos (sin acceso a Isaac Sim)</td></tr>
+  <tr><td>2. Registro y calibración entre cámaras</td><td><span class="tag part">Parcial</span></td><td>TF2 estudiado; se resolvió el registro análogo de lo virtual en el espacio físico</td></tr>
+  <tr><td>3–4. Algoritmos de fusión y su comparación</td><td><span class="tag pend">Pendiente</span></td><td>Requieren datos reales o sintéticos de ambas modalidades</td></tr>
+  <tr><td>5. Flujo documentado y reproducible</td><td><span class="tag ok">Logrado</span></td><td>Construcción por script, validación automática y versiones etiquetadas</td></tr>
+  <tr><td>(a)–(d) Objetivos efectivamente abordados</td><td><span class="tag ok">Logrado</span></td><td>Arquitectura estudiada, reconstrucción Compton en RA y aplicación anclada y verificada</td></tr>
+</table>
+
+<!-- ============================== 6 ============================== -->
+<h1>6. Discusión</h1>
+<p><b>P1.</b> El estudio permitió definir una arquitectura de tres capas e identificar sus riesgos: la sincronización y el registro en ROS&nbsp;2, el presupuesto térmico de la Jetson y el tipo de obturador de la cámara. Aunque esa arquitectura no se implementó, el estudiante quedó en condiciones de diseñarla con criterio técnico.</p>
+<p><b>P2.</b> La hipótesis H1 fue refutada: XREAL One Pro + Beam Pro entregó 6DoF sin hardware adicional. Este hallazgo simplifica la arquitectura, porque la D435i podría dedicarse a la fusión y al seguimiento de manos en lugar del SLAM. Deja, además, una lección metodológica: los supuestos sobre el hardware deben probarse temprano.</p>
+<p><b>P3.</b> La hipótesis H2 se confirmó: calcular las trayectorias una vez y animarlas en la GPU permitió una visualización físicamente coherente en tiempo real.</p>
+<p>El alcance cambió porque, sin acceso a la Jetson, a la D435i ni a Isaac Sim, la cadena de fusión solo podía avanzar en el plano teórico. El estudiante optó por desarrollar en profundidad el único eslabón comprobable con hardware real, y obtuvo así un sistema funcional de extremo a extremo. Esta capa no es un desvío del tema, sino el extremo final del sistema propuesto: cuando ROS&nbsp;2 publique la posición estimada de una fuente, Unity podrá mostrarla anclada al mundo con la infraestructura ya construida. Las principales limitaciones son cuatro: la ausencia de datos de sensores reales, un modelo de detector idealizado con retroproyección simple, una visualización con fines didácticos (no representa dosis) y pruebas en el dispositivo solo cualitativas.</p>
+
+<!-- ============================== 7 ============================== -->
+<h1>7. Aprendizajes y proyección profesional</h1>
+<p>Desde el punto de vista formativo, este capítulo constituye el eje del informe. Aunque en la práctica solo pudo trabajar con los lentes XREAL y el Beam Pro, el estudiante aprendió de todos los componentes estudiados, y Unity le permitió transformar ese conocimiento en resultados concretos.</p>
+
+<h2>7.1 Aprendizajes técnicos</h2>
+<ul>
+  <li><b>Física aplicada al software:</b> comprensión de las radiaciones α, β y γ y del efecto Compton, y capacidad de traducir sus ecuaciones a código verificable mediante leyes de conservación y casos de control.</li>
+  <li><b>Cámaras y sensores:</b> funcionamiento de un sensor de imagen, obtención de profundidad por estereoscopía e impacto del tipo de obturador en la fusión de datos.</li>
+  <li><b>Seguimiento espacial:</b> diferencia entre 3DoF y 6DoF y su relación con el registro espacial, comprobada experimentalmente y no solo en teoría.</li>
+  <li><b>Desarrollo de realidad mixta:</b> ciclo completo de una aplicación XR en Unity, desde el diseño para pantallas aditivas hasta la compilación para Android y la depuración en el dispositivo.</li>
+  <li><b>Rendimiento y sistemas:</b> traslado del cómputo a la GPU, <i>shaders</i> compatibles con estéreo y comprensión de la integración entre ROS&nbsp;2, Jetson e Isaac Sim.</li>
+</ul>
+
+<h2>7.2 Aprendizajes de investigación y habilidades transversales</h2>
+<ul>
+  <li><b>Método:</b> formular preguntas que puedan responderse con evidencia, plantear hipótesis refutables e iterar mediante prototipos pequeños.</li>
+  <li><b>Rigor:</b> buscar la causa raíz de los problemas, separar lo verificado de lo supuesto y reportar con honestidad lo no logrado.</li>
+  <li><b>Adaptabilidad y autonomía:</b> ajustar el alcance ante restricciones reales y aprender disciplinas nuevas (física nuclear, óptica, XR) de forma autodidacta.</li>
+  <li><b>Gestión del tiempo:</b> la principal lección es comenzar antes con el hardware e intercalar estudio y práctica desde el inicio.</li>
+  <li><b>Uso crítico de la IA:</b> plantear bien el problema y exigir verificación antes de aceptar un resultado.</li>
+</ul>
+
+<h2>7.3 Trabajo con hardware: un diferenciador profesional</h2>
+<p>Uno de los aprendizajes que el estudiante considera más valiosos es haber trabajado con hardware real y no solo con software. En la formación en informática es frecuente que los proyectos se desarrollen exclusivamente en un computador, donde el código se ejecuta en condiciones controladas. Trabajar con lentes de realidad mixta y un anfitrión Android, en cambio, obligó a enfrentar problemas que no existen en un entorno puramente de software. Hubo controles que no se comportaban según la documentación y sensores cuyo funcionamiento real difería de lo supuesto, como el 6DoF sin cámara adicional. También hubo restricciones de rendimiento, y la imposibilidad de depurar directamente en el dispositivo exigió construir herramientas de diagnóstico propias. Esta experiencia diferencia al estudiante de perfiles centrados solo en software. Le permite comprender el sistema completo, desde el fenómeno físico y el sensor hasta la experiencia del usuario, y comunicarse con especialistas de otras disciplinas. Es, además, una competencia cada vez más demandada en áreas donde el software interactúa con el mundo físico, como la robótica, la automatización, el IoT y la computación espacial.</p>
+
+<h2>7.4 Impacto en el futuro laboral</h2>
+<p>El TID amplió la forma en que el estudiante concibe su perfil profesional: de desarrollador de software a ingeniero capaz de integrar física, sensores, gráficos e interacción en sistemas que funcionan en hardware real. La tabla 6 relaciona las competencias desarrolladas con su aplicación laboral. Más allá de las tecnologías específicas, el estudiante incorporó prácticas transferibles a cualquier equipo de trabajo: verificar antes de afirmar, documentar para que otros puedan continuar, informar con transparencia qué está terminado y qué está pendiente, y tomar decisiones de alcance con recursos limitados, una situación habitual en la industria.</p>
+<p class="cap"><b>Tabla 6.</b> Competencias desarrolladas y su aplicación laboral.</p>
+<table class="t">
+  <tr><th style="width:34%">Competencia</th><th>Aplicación laboral</th></tr>
+  <tr><td>Desarrollo XR y computación espacial</td><td>Capacitación industrial, gemelos digitales, mantenimiento asistido y operación remota en minería y energía</td></tr>
+  <tr><td>Simulación y visualización científica</td><td>Software para medicina nuclear, protección radiológica y laboratorios virtuales</td></tr>
+  <tr><td>Integración de hardware, sensores y datos</td><td>Robótica, automatización, vehículos autónomos e IoT industrial</td></tr>
+  <tr><td>Ingeniería de software con verificación</td><td>Calidad, pruebas automatizadas y mantenibilidad en cualquier equipo de desarrollo</td></tr>
+  <tr><td>Investigación aplicada</td><td>Memoria de título, I+D en empresas y estudios de posgrado</td></tr>
+</table>
+<p style="margin-top:6pt">Como pasos concretos, el estudiante identifica tres: incorporar Radiation Lab a su portafolio, profundizar en ROS&nbsp;2 y en cómputo embebido, y evaluar la continuidad del tema en su memoria de título.</p>
+
+<h2>7.5 Reflexión final</h2>
+<p>El estudiante postuló para comprender qué significa investigar. Descubrió que no consiste en avanzar en línea recta, sino en estudiar en profundidad, enfrentar restricciones reales, constatar que supuestos razonables eran incorrectos y reajustar el camino sin perder el objetivo. Pese a las limitaciones de acceso al hardware, considera esta experiencia sumamente valiosa. Dos ideas resumen lo que el TID le deja. La primera es que un resultado vale tanto como la evidencia que lo respalda. La segunda es que las herramientas, sea Unity, un SDK o la inteligencia artificial, solo multiplican las capacidades de quien comprende el problema de fondo.</p>
+
+<!-- ============================== 8 ============================== -->
+<h1>8. Conclusiones y trabajo futuro</h1>
+<p>Con acceso práctico únicamente a los lentes XREAL One Pro y al Beam Pro, el estudiante combinó un estudio teórico completo de la arquitectura de fusión con el desarrollo en profundidad de su capa final. Los resultados muestran que esta capa es viable con hardware comercial. Se obtuvo seguimiento 6DoF sin cámaras adicionales, lo que refutó el supuesto inicial, y una representación en tiempo real de la radiación y de la dispersión Compton con una física verificable. La fusión con datos ópticos reales y la comparación de algoritmos permanecen pendientes.</p>
+<p>Como trabajo futuro se propone verificar la versión 2.1 y medir FPS y deriva, generar datos sintéticos con verdad base en Isaac Sim e integrar ROS&nbsp;2 con un puente hacia Unity. También se propone calibrar ambas cámaras, implementar MLEM en modo lista acelerado en la Jetson y comparar algoritmos de fusión según su error de localización.</p>
+<p>Más allá del software, el principal resultado del TID es formativo. El estudiante aprendió a investigar con método, a verificar antes de afirmar, a adaptarse a las restricciones y a integrar hardware y software en un mismo sistema, capacidades que considera fundamentales para su futuro como ingeniero.</p>
+
+<!-- ============================== REFERENCIAS ============================== -->
+<h1>Referencias</h1>
+<div class="refs">
+<p>Azuma, R. T. (1997). A survey of augmented reality. <i>Presence: Teleoperators and Virtual Environments, 6</i>(4), 355–385. https://doi.org/10.1162/pres.1997.6.4.355</p>
+<p>Compton, A. H. (1923). A quantum theory of the scattering of X-rays by light elements. <i>Physical Review, 21</i>(5), 483–502. https://doi.org/10.1103/PhysRev.21.483</p>
+<p>Durrant-Whyte, H., y Bailey, T. (2006). Simultaneous localization and mapping: Part I. <i>IEEE Robotics &amp; Automation Magazine, 13</i>(2), 99–110. https://doi.org/10.1109/MRA.2006.1638022</p>
+<p>Evans, R. D. (1955). <i>The atomic nucleus</i>. McGraw-Hill.</p>
+<p>Hall, D. L., y Llinas, J. (1997). An introduction to multisensor data fusion. <i>Proceedings of the IEEE, 85</i>(1), 6–23. https://doi.org/10.1109/5.554205</p>
+<p>Katz, L., y Penfold, A. S. (1952). Range-energy relations for electrons and the determination of beta-ray end-point energies by absorption. <i>Reviews of Modern Physics, 24</i>(1), 28–44. https://doi.org/10.1103/RevModPhys.24.28</p>
+<p>Keselman, L., Woodfill, J. I., Grunnet-Jepsen, A., y Bhowmik, A. (2017). Intel RealSense stereoscopic depth cameras. En <i>Proceedings of the IEEE Conference on Computer Vision and Pattern Recognition Workshops</i>. IEEE.</p>
+<p>Klein, O., y Nishina, Y. (1929). Über die Streuung von Strahlung durch freie Elektronen nach der neuen relativistischen Quantendynamik von Dirac. <i>Zeitschrift für Physik, 52</i>(11–12), 853–868. https://doi.org/10.1007/BF01366453</p>
+<p>Knoll, G. F. (2010). <i>Radiation detection and measurement</i> (4.ª ed.). John Wiley &amp; Sons.</p>
+<p>Macenski, S., Foote, T., Gerkey, B., Lalancette, C., y Woodall, W. (2022). Robot Operating System 2: Design, architecture, and uses in the wild. <i>Science Robotics, 7</i>(66), eabm6074. https://doi.org/10.1126/scirobotics.abm6074</p>
+<p>Milgram, P., y Kishino, F. (1994). A taxonomy of mixed reality visual displays. <i>IEICE Transactions on Information and Systems, E77-D</i>(12), 1321–1329.</p>
+<p>Sato, Y., Terasaka, Y., Utsugi, W., et&nbsp;al. (2019). Radiation imaging using a compact Compton camera mounted on a crawler robot inside reactor buildings of Fukushima Daiichi Nuclear Power Station. <i>Journal of Nuclear Science and Technology, 56</i>(9–10), 801–808. https://doi.org/10.1080/00223131.2019.1581111</p>
+<p>Todd, R. W., Nightingale, J. M., y Everett, D. B. (1974). A proposed γ camera. <i>Nature, 251</i>, 132–134. https://doi.org/10.1038/251132a0</p>
+<p>Wilderman, S. J., Clinthorne, N. H., Fessler, J. A., y Rogers, W. L. (1998). List-mode maximum likelihood reconstruction of Compton scatter camera images in nuclear medicine. En <i>1998 IEEE Nuclear Science Symposium Conference Record</i> (Vol. 3, pp. 1716–1720). https://doi.org/10.1109/NSSMIC.1998.773871</p>
+</div>
+
+</body>
+</html>
