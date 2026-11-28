@@ -82,7 +82,7 @@ con cinemática relativista exacta.
 Compilación por línea de comandos (con Unity cerrado):
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath C:TID -buildTarget Android -executeMethod RadiationLab.EditorTools.RadLabBuilder.BatchEverything -logFile build.log
+& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath "C:\TID" -buildTarget Android -executeMethod RadiationLab.EditorTools.RadLabBuilder.BatchEverything -logFile build.log
 ```
 
 `BatchEverything` regenera la escena y los materiales, ejecuta la validación y compila el APK.
@@ -97,7 +97,7 @@ Compilación por línea de comandos (con Unity cerrado):
 | Prueba de integración (colocación, recorrido de 360°, botones, Compton) | **Window → General → Test Runner → PlayMode → Run All** | Prueba `Scene_Runs_Places_And_Stays_World_Locked` |
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath C:TID -buildTarget Android -runTests -testPlatform PlayMode -testResults Builds\Validation\playmode_results.xml -logFile tests.log
+& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath "C:\TID" -buildTarget Android -runTests -testPlatform PlayMode -testResults "C:\TID\Builds\Validation\playmode_results.xml" -logFile tests.log
 ```
 
 ---
