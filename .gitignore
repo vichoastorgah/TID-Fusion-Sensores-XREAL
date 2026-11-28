@@ -31,5 +31,8 @@
 .DS_Store
 Thumbs.db
 
+# XREAL SDK 3.1.0 (248 MB, not redistributable here): download it from XREAL and place it at Packages/com.xreal.xr.tar.gz
+/Packages/com.xreal.xr.tar.gz
+
 # Local backup made before the Radiation Lab upgrade
 /_Backup_pre_RadiationLab_2026-11-26/
