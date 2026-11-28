@@ -64,11 +64,12 @@ con cinemática relativista exacta.
 
 **Pasos**
 
-1. Obtener el proyecto:
+1. Obtener el proyecto **en una carpeta de ruta corta** (por ejemplo, `C:\TID`). Algunos archivos de ejemplo de Unity
+   tienen rutas largas, y Windows limita las rutas a 260 caracteres:
    ```powershell
-   git clone https://github.com/vichoastorgah/TID-Fusion-Sensores-XREAL.git
+   git clone -c core.longpaths=true https://github.com/vichoastorgah/TID-Fusion-Sensores-XREAL.git C:\TID
    ```
-   También puede usar *Code → Download ZIP* en GitHub.
+   También puede usar *Code → Download ZIP* en GitHub y descomprimir en `C:\TID`.
 2. Copiar el SDK descargado en **`Packages/com.xreal.xr.tar.gz`**. El nombre y la ubicación deben ser exactamente esos,
    porque `Packages/manifest.json` lo referencia con esa ruta relativa.
 3. En Unity Hub: **Add → Add project from disk** y seleccionar la carpeta del repositorio. La primera apertura tarda
@@ -81,7 +82,7 @@ con cinemática relativista exacta.
 Compilación por línea de comandos (con Unity cerrado):
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath . -buildTarget Android -executeMethod RadiationLab.EditorTools.RadLabBuilder.BatchEverything -logFile build.log
+& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath C:TID -buildTarget Android -executeMethod RadiationLab.EditorTools.RadLabBuilder.BatchEverything -logFile build.log
 ```
 
 `BatchEverything` regenera la escena y los materiales, ejecuta la validación y compila el APK.
@@ -96,7 +97,7 @@ Compilación por línea de comandos (con Unity cerrado):
 | Prueba de integración (colocación, recorrido de 360°, botones, Compton) | **Window → General → Test Runner → PlayMode → Run All** | Prueba `Scene_Runs_Places_And_Stays_World_Locked` |
 
 ```powershell
-& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath . -buildTarget Android -runTests -testPlatform PlayMode -testResults Builds\Validation\playmode_results.xml -logFile tests.log
+& "C:\Program Files\Unity\Hub\Editor\2022.3.62f3\Editor\Unity.exe" -batchmode -projectPath C:TID -buildTarget Android -runTests -testPlatform PlayMode -testResults Builds\Validation\playmode_results.xml -logFile tests.log
 ```
 
 ---
@@ -127,6 +128,7 @@ RadiationLab_README.md          Documento de diseño de la versión 2.0, previo 
 
 | Problema | Solución |
 |---|---|
+| `Filename too long` al clonar o descomprimir | Use una carpeta de ruta corta (`C:\TID`) y clone con `-c core.longpaths=true` (Opción B, paso 1). |
 | Unity indica que no encuentra `com.xreal.xr` | Falta `Packages/com.xreal.xr.tar.gz` (Opción B, paso 2). |
 | Unity pide actualizar o cambiar de versión | Abra el proyecto con **2022.3.62f3**. Otras versiones 2022.3 pueden funcionar; Unity 6 no es compatible con estas bibliotecas. |
 | Los botones no responden en los lentes | Seleccione tocando la **pantalla del Beam Pro**, que funciona como touchpad. El botón físico lateral puede no estar disponible, según el sistema. |
